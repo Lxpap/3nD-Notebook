@@ -53,13 +53,18 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; white-space: nowrap
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr:last-child td { border-bottom: none; }
 .scroll { overflow-x: auto; }
-.dots { display: inline-flex; gap: 2px; vertical-align: middle; }
+.dots { display: inline-flex; align-items: center; gap: 2px; height: 1.45em; vertical-align: top; }
 .dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: var(--panel); display: inline-block; }
 .dots i.f { background: var(--accent); }
-.stat { white-space: nowrap; margin-right: 10px; }
+.stat { white-space: nowrap; display: inline-flex; align-items: center; }
+.stats { display: grid; grid-template-columns: repeat(3, max-content); gap: 0 14px; align-items: center; }
+.stats .lab, .en .lab { display: inline-block; width: 2.6em; color: var(--muted); }
+.en { display: flex; align-items: center; gap: 10px; }
+.en .lab { width: 3.6em; }
+.arr { display: inline-block; width: 12px; text-align: center; font-size: 11px; margin-left: 2px; }
 table .dots i { width: 8px; height: 8px; border-width: 1.5px; }
 table .dots { gap: 1px; }
-.up { color: var(--good); font-size: 11px; margin-left: 2px; } .down { color: var(--bad); font-size: 11px; margin-left: 2px; }
+.up { color: var(--good); } .down { color: var(--bad); }
 .rule { border-left: 3px solid var(--warn); padding-left: 10px; font-size: 14px; }
 .hidden { display: none !important; }
 .wide-only { display: none; }
@@ -410,15 +415,15 @@ function drawSquad(view, rows) {
   // dots as the game draws them: four per stat, the last one partly filled; energy in whole dots, coloured; an arrow for a real change since the last match
   const statDots = (n, tr) => { n = +n || 0; const full = Math.floor(n + 0.025), frac = Math.round((n - full) * 20) * 5;
     return h('span', {class: 'dots', title: ''}, [1, 2, 3, 4].map((k) => k <= full ? h('i', {class: 'f'}) : k === full + 1 && frac > 0 ? h('i', {style: 'background:linear-gradient(90deg,var(--accent) ' + frac + '%,var(--panel) ' + frac + '%)'}) : h('i')),
-      tr > 0.04 ? h('span', {class: 'up'}, '▲') : tr < -0.04 ? h('span', {class: 'down'}, '▼') : null); };
+      h('span', {class: 'arr ' + (tr > 0.04 ? 'up' : tr < -0.04 ? 'down' : '')}, tr > 0.04 ? '▲' : tr < -0.04 ? '▼' : '')); };
   const enDots = (e) => { const n = Math.round(e), c = n <= 1 ? 'var(--bad)' : n === 2 ? 'var(--warn)' : 'var(--good)';
     return h('span', {class: 'dots'}, [1, 2, 3, 4].map((k) => h('i', k <= n ? {style: 'background:' + c + ';border-color:' + c} : {}))); };
   const tr = (p, k) => (p.tr || {})[k] || 0;
   const roleChip = (x) => chip(x.r + (x.min != null ? ' · ' + x.min + "'" : ''), x.warn ? 'bad' : x.r === 'starts' ? 'good' : '');
   fill($('sNarrow'), list.map((x) => h('div', {class: 'item'},
     h('div', {class: 'row spread'}, h('span', {}, h('span', {class: 'pname'}, x.p.n), h('span', {class: 'small muted'}, ' ' + ((CHAR[x.p.temp] || {}).name || x.p.temp))), roleChip(x)),
-    h('div', {class: 'line small'}, h('span', {class: 'stat'}, 'Energy ', enDots(x.e)), x.state ? chip(x.state[0], x.state[1]) : null, ' ', h('span', {class: moodCls(x.p)}, moodTxt(x.p))),
-    h('div', {class: 'line small'}, h('span', {class: 'stat'}, 'Att ', statDots(x.p.sh, tr(x.p, 'sh'))), h('span', {class: 'stat'}, 'Def ', statDots(x.p.df, tr(x.p, 'df'))), h('span', {class: 'stat'}, 'Spd ', statDots(x.p.sp, tr(x.p, 'sp')))),
+    h('div', {class: 'line small en'}, h('span', {class: 'stat'}, h('span', {class: 'lab'}, 'Energy'), enDots(x.e)), x.state ? chip(x.state[0], x.state[1]) : null, h('span', {class: moodCls(x.p)}, moodTxt(x.p))),
+    h('div', {class: 'line small stats'}, h('span', {class: 'stat'}, h('span', {class: 'lab'}, 'Att'), statDots(x.p.sh, tr(x.p, 'sh'))), h('span', {class: 'stat'}, h('span', {class: 'lab'}, 'Def'), statDots(x.p.df, tr(x.p, 'df'))), h('span', {class: 'stat'}, h('span', {class: 'lab'}, 'Spd'), statDots(x.p.sp, tr(x.p, 'sp')))),
     h('div', {class: 'line small muted'}, x.pts + ' pts · long shots ' + x.m3 + '/' + x.a3))));
   fill($('sWide'), thead('Player', 'Next match', 'Energy', 'Mood', 'Attack', 'Defence', 'Speed', ['Pts · long', 'n']),
     h('tbody', {}, list.map((x) => h('tr', {},
