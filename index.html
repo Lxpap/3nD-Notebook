@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://qslofkasphxcmfzgsdry.supabase.co; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://qslofkasphxcmfzgsdry.supabase.co; img-src 'self' data: https://3nd-notebook.goatcounter.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>3nD coach's notebook</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" sizes="192x192">
@@ -706,6 +706,9 @@ for (const b of document.querySelectorAll('nav.tabs button')) b.addEventListener
   store.set('tab', b.dataset.tab); window.scrollTo(0, 0);
 });
 { const t = store.get('tab', 'talks'); const b = document.querySelector('nav.tabs button[data-tab="' + t + '"]'); if (b && t !== 'talks') b.click(); }
+// a visit counter: an invisible image from GoatCounter (no script, no cookies); it can only tell that the page was opened,
+// in the browser (/) or as the installed app (/app)
+try { const px = new Image(1, 1); px.referrerPolicy = 'no-referrer'; px.src = 'https://3nd-notebook.goatcounter.com/count?p=' + encodeURIComponent(isStandalone() ? '/app' : '/') + '&t=' + encodeURIComponent(document.title) + '&rnd=' + Math.random().toString(36).slice(2); } catch (e) {}
 drawInstallHint();
 start();
 </script>
