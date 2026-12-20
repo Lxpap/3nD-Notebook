@@ -4,8 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://qslofkasphxcmfzgsdry.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://qslofkasphxcmfzgsdry.supabase.co; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>3nD coach's notebook</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f1d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3nD notebook">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root {
   --bg: #f6f4ef; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e4dfd5;
@@ -70,7 +78,23 @@ table .dots { gap: 1px; }
 .wide-only { display: none; }
 .foot { margin-top: 16px; font-size: 13px; color: var(--muted); }
 .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: middle; }
+.top { display: contents; }
+[data-panel="talks"] { display: flex; flex-direction: column; }
+[data-panel="talks"].hidden { display: none; }
+#readyCard { order: 1; } #talkCard { order: 2; } #recapCard { order: 3; } #voteCard { order: 4; }
+.moves .chip { font-size: 12px; white-space: normal; }
+.check { list-style: none; margin: 6px 0 0; padding: 0; }
+.check li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; font-size: 14px; }
+.check .ic { width: 1.1em; flex: none; text-align: center; font-weight: 700; }
+.count { font-variant-numeric: tabular-nums; font-weight: 600; }
+.moves { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
+.vote { padding: 6px 0; border-top: 1px solid var(--line); }
+.vote:first-of-type { border-top: none; }
+.hint { border: 1px dashed var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 10px; }
 @media (min-width: 1000px) {
+  [data-panel="talks"] { display: block; }
+  .top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; align-items: stretch; }
+  .top > .card { margin-bottom: 12px; }
   .wrap { max-width: 1320px; padding: 20px 28px 60px; }
   nav.tabs { display: none; }
   .wide-only { display: block; }
@@ -113,7 +137,22 @@ table .dots { gap: 1px; }
 
     <div class="panels" style="margin-top:12px">
       <section data-panel="talks">
-        <div class="card">
+        <div class="top">
+          <div class="card" id="readyCard">
+            <div class="row spread"><h2 style="margin:0">Ready for match <span id="rMatch">—</span>?</h2><span id="rClock" class="small"></span></div>
+            <ul id="rList" class="check"></ul>
+          </div>
+          <div class="card" id="recapCard">
+            <h2 id="lTitle">Last match</h2>
+            <div id="lBody" class="small"></div>
+          </div>
+          <div class="card" id="voteCard">
+            <h2>Rule vote</h2>
+            <p class="small muted" id="vIntro"></p>
+            <div id="vList"></div>
+          </div>
+        </div>
+        <div class="card" id="talkCard">
           <div class="row spread"><h2 style="margin:0">Talks before match <span id="tMatch">—</span></h2><span id="tDone" class="small muted"></span></div>
           <p id="tRule" class="rule hidden" style="margin-top:8px"></p>
           <div id="tNarrow" class="narrow-only" style="margin-top:8px"></div>
@@ -165,6 +204,7 @@ table .dots { gap: 1px; }
 
     <div class="foot">
       <div id="updated"></div>
+      <p id="installHint" class="hint small hidden"></p>
       <div class="row" style="margin-top:8px">
         <button id="btnReload" type="button">Refresh</button>
         <button id="btnExport" type="button">Save my log as a file</button>
@@ -224,6 +264,7 @@ const when = (ms) => ms ? new Date(ms).toLocaleString(undefined, {weekday: 'shor
 const plain = (html) => { const t = new DOMParser().parseFromString(String(html || ''), 'text/html'); return (t.body.textContent || '').trim(); };
 const planWords = (s) => s ? Object.keys(SHEET).map((k) => SHEET[k][s[k]]).filter((x) => x && x !== 'as normal' && x !== 'balanced').join(' · ') : '—';
 const ruleName = (k) => (RULES[k] && RULES[k][0]) || k || '—';
+const ruleShort = (k) => { const t = (RULES[k] && RULES[k][0]) || k || '—'; const s = t.split(/[:.!]/)[0].trim(); return s.charAt(0) + s.slice(1).replace(/\b[A-Z]{2,}\b/g, (w) => w.toLowerCase()); };
 
 // storage: every read and write may fail (private windows, blocked storage); the page works without it
 const store = {
@@ -495,10 +536,100 @@ function drawComing(view, rows) {
       const s = usual ? Object.fromEntries(Object.keys(SHEET).map((k, i) => [k, usual[i]])) : t.ls;
       return h('tr', {}, tdx('M' + d.m), tdx(when(d.at), 'small'), tdx(h('span', {class: 'pname'}, d.opp)), tdx(t.name ? (t.w ?? 0) + '–' + (t.l ?? 0) + (t.fm ? ' · ' + t.fm.slice(-3) : '') : null, 'small'), tdx(s ? planWords(s) : null, 'small')); })));
 }
+// ───────── ready for the match? ─────────
+let CLOCK = null;
+function drawClock(at) {
+  const el = $('rClock'); clearInterval(CLOCK);
+  const tick = () => { const ms = at - Date.now();
+    if (!at) { el.textContent = ''; return; }
+    if (ms <= 0) { el.className = 'small muted'; el.textContent = 'being played'; return; }
+    const hh = Math.floor(ms / 3600000), mm = Math.floor(ms / 60000) % 60, dd = Math.floor(hh / 24);
+    el.className = 'small ' + (ms < 3 * 3600000 ? 'bad' : ms < 12 * 3600000 ? 'warn' : 'muted');
+    fill(el, h('span', {class: 'count'}, dd ? dd + 'd ' + (hh % 24) + 'h' : hh + 'h ' + String(mm).padStart(2, '0') + 'm'), ' left · ' + new Date(at).toLocaleTimeString(undefined, {weekday: 'short', hour: '2-digit', minute: '2-digit'})); };
+  tick(); CLOCK = setInterval(tick, 30000);
+}
+function drawReady(view) {
+  const me = view.me, lg = view.league, ps = me.players || [], {st, sb} = lineup(me);
+  $('rMatch').textContent = lg.match_no; drawClock(lg.next_match_at);
+  const items = [];
+  const add = (ok, text, sub) => items.push(h('li', {}, h('span', {class: 'ic ' + (ok === true ? 'good' : ok === 'warn' ? 'warn' : 'bad')}, ok === true ? '✓' : ok === 'warn' ? '!' : '✗'), h('span', {}, text, sub ? h('div', {class: 'small muted'}, sub) : null)));
+  const left = ps.filter((p) => !p.talked), urgent = left.filter((p) => p.ignored || quietLeft(p) <= 1);
+  if ((me.ban || 0) > 0) add('warn', 'Banned this match: no talks');
+  else add(!left.length || (urgent.length ? false : 'warn'), left.length ? 'Talks: ' + (ps.length - left.length) + ' of ' + ps.length + ' done' : 'Talks: all ' + ps.length + ' done', left.length ? 'Still to talk to: ' + left.map((p) => first(p.n) + (urgent.includes(p) ? ' (now)' : '')).join(', ') : null);
+  if (!((me.ban || 0) > 0)) add(me.teamTalked ? true : 'warn', 'Team talk ' + (me.teamTalked ? 'done' : 'not done'));
+  const byId = (id) => ps.find((p) => p.id === id);
+  if (st.length < 3) add(false, 'No line-up set', 'Without one the three weakest players start.');
+  else { const bad = st.map(byId).filter((p) => p && ((p.inj || 0) > 0 || (+p.en || 0) <= 2.5));
+    add(bad.length ? 'warn' : true, 'Line-up: 3 starters, ' + sb.length + ' on the bench', bad.length ? bad.map((p) => first(p.n) + ((p.inj || 0) > 0 ? ' is injured' : ' is tired')).join(', ') : null); }
+  const O = me.orders || {}, set = ['behind', 'close', 'ahead'].filter((k) => O[k] && (O[k].k || O[k].talk));
+  add(set.length === 3 ? true : 'warn', 'Half-time orders: ' + set.length + ' of 3 set', set.length < 3 ? 'Missing: if ' + ['behind', 'close', 'ahead'].filter((k) => !set.includes(k)).join(', if ') : null);
+  const opts = lg.vote_opts || [];
+  if (opts.length) add(Number.isInteger(me.vote) ? true : 'warn', Number.isInteger(me.vote) ? 'Rule vote: ' + ruleShort(opts[me.vote]) : 'Rule vote: not voted yet');
+  fill($('rList'), items);
+}
+// ───────── last match ─────────
+function drawRecap(view) {
+  const l = view.me.last, card = $('recapCard');
+  card.classList.toggle('hidden', !l || l.league !== view.league.no);
+  if (!l || l.league !== view.league.no) return;
+  $('lTitle').textContent = 'Match ' + l.match + ' vs ' + l.opp;
+  const tone = (t) => /buzzing|locked in|went up|fired up/.test(t) ? 'good' : /sulking|fuming|anxious|went down|tired|injur|worn|ignored|rattled/.test(t) ? 'bad' : '';
+  const trash = (l.lines || []).map(plain).find((x) => /trash-talk/i.test(x));
+  fill($('lBody'),
+    h('div', {class: 'row'}, chip((l.won ? 'W ' : 'L ') + l.us + '–' + l.them, l.won ? 'good' : 'bad'), h('span', {class: 'muted'}, ruleShort(l.rule))),
+    (l.moves || []).length ? h('div', {class: 'moves'}, l.moves.map((m) => chip(plain(m), tone(plain(m))))) : h('p', {class: 'muted', style: 'margin-top:6px'}, 'No moods or stats moved.'),
+    trash ? h('p', {class: 'muted', style: 'margin-top:8px'}, trash) : null);
+}
+// ───────── rule vote ─────────
+function ruleFit(k, view, rows) {
+  const me = view.me, ps = me.players || [], names = (list) => list.map((p) => first(p.n)).join(', ') || 'nobody';
+  const htOf = (p) => p.ht !== undefined ? p.ht : p.h <= 0.25 ? 0 : p.h <= 0.5 ? 1 : p.h <= 0.75 ? 2 : 3;
+  const best = (key) => names([...ps].sort((a, b) => b[key] - a[key]).slice(0, 3));
+  switch (k) {
+    case 'rookies': return 'Your 23 or younger: ' + names(ps.filter((p) => p.age && p.age <= 23));
+    case 'oldhands': return 'Your 30 or older: ' + names(ps.filter((p) => (p.age || 0) >= 30));
+    case 'medium': return 'Your medium players: ' + names(ps.filter((p) => htOf(p) === 1));
+    case 'heavy': return 'Your heavy players: ' + names(ps.filter((p) => p.bd === 2));
+    case 'freshlegs': return 'Rested right now: ' + names(ps.filter((p) => (+p.en || 0) >= 3.5));
+    case 'party': return 'Buzzing right now: ' + names(ps.filter((p) => p.mood === 'happy'));
+    case 'hotheads': return 'Fuming right now: ' + names(ps.filter((p) => p.mood === 'angry'));
+    case 'tiny_court': case 'paint': return 'Your tall players: ' + names(ps.filter((p) => htOf(p) >= 2));
+    case 'rebounds': return 'Your tall or heavy players: ' + names(ps.filter((p) => htOf(p) >= 2 || p.bd === 2));
+    case 'low_ceiling': return 'Your small and medium players: ' + names(ps.filter((p) => htOf(p) <= 1));
+    case 'three5': { let m = 0, a = 0; for (const r of rows.filter((x) => x.id === me.id)) for (const b of r.b) { m += +b[5] || 0; a += +b[6] || 0; } return 'Your long shots this league: ' + m + ' of ' + a; }
+    case 'top_out': { const p = ps.find((x) => x.id === me.topS); return p ? p.n + ' would sit out.' : null; }
+    case 'bench': { const {sb} = lineup(me); return 'Your bench now: ' + names(sb.map((id) => ps.find((p) => p.id === id)).filter(Boolean)); }
+    case 'no_dribble': return 'Players who trust you: ' + names(ps.filter((p) => (p.trust || 0) >= 1));
+    case 'attack': return 'Your best attackers: ' + best('sh');
+    case 'defence': return 'Your best defenders: ' + best('df');
+    case 'speed': return 'Your fastest: ' + best('sp');
+    default: return null;
+  }
+}
+function drawVote(view, rows) {
+  const opts = view.league.vote_opts || [], card = $('voteCard');
+  card.classList.toggle('hidden', !opts.length); if (!opts.length) return;
+  $('vIntro').textContent = 'Picks the rule for match ' + (view.league.match_no + 1) + '. Vote in the game.';
+  fill($('vList'), opts.map((k, i) => { const fit = ruleFit(k, view, rows), mine = view.me.vote === i;
+    return h('div', {class: 'vote'}, h('div', {class: 'row spread'}, h('b', {}, ruleShort(k)), mine ? chip('your vote', 'good') : null),
+      RULES[k] ? h('div', {class: 'small muted'}, RULES[k][1]) : null, fit ? h('div', {class: 'small'}, fit) : null); }));
+}
+// ───────── home screen ─────────
+function drawInstallHint() {
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const phone = window.matchMedia && matchMedia('(max-width: 999px)').matches;
+  const el = $('installHint'); el.classList.toggle('hidden', standalone || !phone || store.get('hintDone', false));
+  if (el.classList.contains('hidden')) return;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  fill(el, h('b', {}, 'Keep it on your home screen. '), ios ? 'In Safari, tap Share, then Add to Home Screen.' : 'In your browser menu, tap Add to Home screen (or Install app).',
+    ' You paste your key once more there.', ' ', h('button', {type: 'button', class: 'small', style: 'padding:2px 8px;margin-left:4px', id: 'hintOk'}, 'Got it'));
+  $('hintOk').onclick = () => { store.set('hintDone', true); el.classList.add('hidden'); };
+}
+
 function drawAll() {
   const {view, rows, ping} = STATE, log = updateLog(view);
   $('sub').textContent = view.me.name + ' · ' + view.league.name;
-  drawTalks(view, log); drawSquad(view, rows); drawNext(view, rows);
+  drawReady(view); drawRecap(view); drawVote(view, rows); drawTalks(view, log); drawSquad(view, rows); drawNext(view, rows); drawInstallHint();
   fill($('updated'), h('span', {class: 'live', title: 'Updates by itself after each match'}), 'Read from the game ' + when(Date.now()) + ' · build ' + (ping.build || '?'));
   scheduleRefresh(view);
 }
