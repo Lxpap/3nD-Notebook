@@ -53,7 +53,13 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; white-space: nowrap
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr:last-child td { border-bottom: none; }
 .scroll { overflow-x: auto; }
-.bar { display: inline-block; height: 7px; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+.dots { display: inline-flex; gap: 2px; vertical-align: middle; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: var(--panel); display: inline-block; }
+.dots i.f { background: var(--accent); }
+.stat { white-space: nowrap; margin-right: 10px; }
+table .dots i { width: 8px; height: 8px; border-width: 1.5px; }
+table .dots { gap: 1px; }
+.up { color: var(--good); font-size: 11px; margin-left: 2px; } .down { color: var(--bad); font-size: 11px; margin-left: 2px; }
 .rule { border-left: 3px solid var(--warn); padding-left: 10px; font-size: 14px; }
 .hidden { display: none !important; }
 .wide-only { display: none; }
@@ -401,17 +407,26 @@ function drawSquad(view, rows) {
     const pts = bx.reduce((s, b) => s + (+b[2] || 0), 0), m3 = bx.reduce((s, b) => s + (+b[5] || 0), 0), a3 = bx.reduce((s, b) => s + (+b[6] || 0), 0);
     return {p, e, r, state, warn, pts, m3, a3, min: mins && mins[p.id] != null ? mins[p.id] : null};
   });
-  const bar = (e) => h('span', {class: 'bar', style: 'width:' + Math.max(4, (e - 1) / 3 * 44) + 'px;background:' + (e <= 1.5 ? 'var(--bad)' : e <= 2.5 ? 'var(--warn)' : 'var(--good)')});
+  // dots as the game draws them: four per stat, the last one partly filled; energy in whole dots, coloured; an arrow for a real change since the last match
+  const statDots = (n, tr) => { n = +n || 0; const full = Math.floor(n + 0.025), frac = Math.round((n - full) * 20) * 5;
+    return h('span', {class: 'dots', title: ''}, [1, 2, 3, 4].map((k) => k <= full ? h('i', {class: 'f'}) : k === full + 1 && frac > 0 ? h('i', {style: 'background:linear-gradient(90deg,var(--accent) ' + frac + '%,var(--panel) ' + frac + '%)'}) : h('i')),
+      tr > 0.04 ? h('span', {class: 'up'}, '▲') : tr < -0.04 ? h('span', {class: 'down'}, '▼') : null); };
+  const enDots = (e) => { const n = Math.round(e), c = n <= 1 ? 'var(--bad)' : n === 2 ? 'var(--warn)' : 'var(--good)';
+    return h('span', {class: 'dots'}, [1, 2, 3, 4].map((k) => h('i', k <= n ? {style: 'background:' + c + ';border-color:' + c} : {}))); };
+  const tr = (p, k) => (p.tr || {})[k] || 0;
+  const roleChip = (x) => chip(x.r + (x.min != null ? ' · ' + x.min + "'" : ''), x.warn ? 'bad' : x.r === 'starts' ? 'good' : '');
   fill($('sNarrow'), list.map((x) => h('div', {class: 'item'},
-    h('div', {class: 'row spread'}, h('span', {}, h('span', {class: 'pname'}, x.p.n), h('span', {class: 'small muted'}, ' ' + ((CHAR[x.p.temp] || {}).name || x.p.temp))), chip(x.r + (x.min != null ? ' · ' + x.min + "'" : ''), x.warn ? 'bad' : x.r === 'starts' ? 'good' : '')),
-    h('div', {class: 'line small'}, bar(x.e), x.e.toFixed(1), x.state ? [' ', chip(x.state[0], x.state[1])] : null, ' · ', h('span', {class: moodCls(x.p)}, moodTxt(x.p))),
-    h('div', {class: 'line small muted'}, 'A ' + (+x.p.sh).toFixed(1) + ' · D ' + (+x.p.df).toFixed(1) + ' · S ' + (+x.p.sp).toFixed(1) + ' · ' + x.pts + ' pts · long ' + x.m3 + '/' + x.a3))));
-  fill($('sWide'), thead('Player', 'Next match', 'Energy', 'Mood', ['Att · Def · Spd', 'n'], ['Pts', 'n'], ['Long', 'n']),
+    h('div', {class: 'row spread'}, h('span', {}, h('span', {class: 'pname'}, x.p.n), h('span', {class: 'small muted'}, ' ' + ((CHAR[x.p.temp] || {}).name || x.p.temp))), roleChip(x)),
+    h('div', {class: 'line small'}, h('span', {class: 'stat'}, 'Energy ', enDots(x.e)), x.state ? chip(x.state[0], x.state[1]) : null, ' ', h('span', {class: moodCls(x.p)}, moodTxt(x.p))),
+    h('div', {class: 'line small'}, h('span', {class: 'stat'}, 'Att ', statDots(x.p.sh, tr(x.p, 'sh'))), h('span', {class: 'stat'}, 'Def ', statDots(x.p.df, tr(x.p, 'df'))), h('span', {class: 'stat'}, 'Spd ', statDots(x.p.sp, tr(x.p, 'sp')))),
+    h('div', {class: 'line small muted'}, x.pts + ' pts · long shots ' + x.m3 + '/' + x.a3))));
+  fill($('sWide'), thead('Player', 'Next match', 'Energy', 'Mood', 'Attack', 'Defence', 'Speed', ['Pts · long', 'n']),
     h('tbody', {}, list.map((x) => h('tr', {},
       tdx(h('span', {}, h('span', {class: 'pname'}, x.p.n), h('div', {class: 'small muted'}, (CHAR[x.p.temp] || {}).name || x.p.temp))),
-      h('td', {}, chip(x.r + (x.min != null ? ' · ' + x.min + "'" : ''), x.warn ? 'bad' : x.r === 'starts' ? 'good' : ''), x.warn ? h('div', {class: 'small bad'}, x.warn) : null),
-      h('td', {style: 'white-space:nowrap'}, bar(x.e), x.e.toFixed(1), x.state ? h('div', {}, chip(x.state[0], x.state[1])) : null),
-      tdx(moodTxt(x.p), moodCls(x.p)), tdx((+x.p.sh).toFixed(1) + ' · ' + (+x.p.df).toFixed(1) + ' · ' + (+x.p.sp).toFixed(1), 'n'), tdx(x.pts, 'n'), tdx(x.m3 + '/' + x.a3, 'n')))));
+      h('td', {}, roleChip(x), x.warn ? h('div', {class: 'small bad'}, x.warn) : null),
+      h('td', {style: 'white-space:nowrap'}, enDots(x.e), x.state ? h('div', {}, chip(x.state[0], x.state[1])) : null),
+      tdx(moodTxt(x.p), moodCls(x.p)), h('td', {style: 'white-space:nowrap'}, statDots(x.p.sh, tr(x.p, 'sh'))), h('td', {style: 'white-space:nowrap'}, statDots(x.p.df, tr(x.p, 'df'))), h('td', {style: 'white-space:nowrap'}, statDots(x.p.sp, tr(x.p, 'sp'))),
+      tdx(x.pts + ' · ' + x.m3 + '/' + x.a3, 'n')))));
 }
 
 function mode(list) { const c = new Map(); for (const x of list) if (x != null) c.set(x, (c.get(x) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0] || null; }
