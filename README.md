@@ -13,7 +13,7 @@ It only uses what every manager can see in the game: your own team, the match re
 
 You paste your team key once (game → Table tab → *Play this team on another device*). It stays in your browser and is only ever sent to the game's own server. This repository and the published page contain no keys. The page loads no outside scripts and can talk to no other site.
 
-The talk log is kept in your browser too. Open the notebook once a week, after your talks, so every talk gets logged; *Save my log as a file* moves it to another device.
+The talk log is kept in your browser too. Open the notebook after your talks, so every talk gets logged; *Save my log as a file* moves it to another device.
 
 ## Files
 
