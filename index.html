@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://qslofkasphxcmfzgsdry.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<title>3nD coach's notebook</title>
+<style>
+:root {
+  --bg: #f6f4ef; --panel: #ffffff; --ink: #1f1d1a; --muted: #6b665e; --line: #e4dfd5;
+  --accent: #c2410c; --good: #2f7d32; --bad: #c62828; --warn: #b26a00; --chip: #f1ece3;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161513; --panel: #201f1c; --ink: #eeeae3; --muted: #a39d93; --line: #34312c;
+    --accent: #fb8c4a; --good: #6cc070; --bad: #ef6b6b; --warn: #e3a440; --chip: #2b2925; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 12px 16px 96px; }
+h1 { font-size: 20px; margin: 4px 0 2px; }
+h2 { font-size: 17px; margin: 0 0 6px; }
+h3 { font-size: 15px; margin: 14px 0 6px; }
+p { margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin: 0 0 12px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.spread { justify-content: space-between; }
+button, select, input[type=text], input[type=password] { font: inherit; color: inherit; }
+button { background: var(--chip); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+button.link { background: none; border: none; padding: 4px 0; color: var(--accent); text-decoration: underline; }
+input[type=text], input[type=password], select { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; }
+.good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+.chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 9px; font-size: 13px; white-space: nowrap; }
+.chip.good { background: color-mix(in srgb, var(--good) 15%, transparent); }
+.chip.bad { background: color-mix(in srgb, var(--bad) 15%, transparent); }
+.chip.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+nav.tabs button { padding: 8px 4px; font-size: 14px; }
+nav.tabs button[aria-selected=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.player { border-top: 1px solid var(--line); padding: 12px 0; }
+.player:first-of-type { border-top: none; padding-top: 4px; }
+.pname { font-weight: 600; }
+.say { font-size: 16px; font-weight: 600; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+.log { list-style: none; margin: 6px 0 0; padding: 0; font-size: 14px; }
+.log li { padding: 3px 0; display: flex; gap: 8px; }
+.log .wk { color: var(--muted); min-width: 64px; }
+.dots { letter-spacing: 1px; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 13px; }
+.scroll { overflow-x: auto; }
+.banner { border-left: 3px solid var(--warn); padding-left: 10px; }
+.hidden { display: none !important; }
+details summary { cursor: pointer; color: var(--accent); }
+.foot { margin-top: 20px; font-size: 13px; color: var(--muted); }
+.live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: middle; }
+@media (min-width: 1000px) {
+  .wrap { max-width: 1280px; padding: 20px 28px 60px; }
+  nav.tabs { display: none; }
+  .panels { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
+  .panels > [data-panel].hidden { display: block !important; }
+  .panels > [data-panel="talks"] { grid-column: 1; grid-row: 1 / span 3; }
+  .panels > [data-panel="squad"], .panels > [data-panel="next"], .panels > [data-panel="week"] { grid-column: 2; }
+  #tList { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 20px; }
+  #tList .player:nth-child(2) { border-top: none; padding-top: 4px; }
+}
+@media (min-width: 1400px) {
+  .panels { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="row spread">
+    <div>
+      <h1>3nD coach's notebook</h1>
+      <div class="muted small" id="sub">Your talks, your squad and your next opponent</div>
+    </div>
+  </header>
+
+  <!-- key screen -->
+  <section id="keyScreen" class="card hidden">
+    <h2>Add your team</h2>
+    <p>The notebook reads your team from the game with your team key. To find it, open the game, go to the <b>Table</b> tab and press <b>Play this team on another device</b>, then copy the key.</p>
+    <p class="small muted">Your key stays in this browser and is only ever sent to the game's own server. Anyone with your key can manage your team, so never share it.</p>
+    <form id="keyForm" autocomplete="off">
+      <input id="keyIn" type="password" inputmode="text" placeholder="Paste your team key (32 letters and numbers)" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <label class="row small" style="margin:10px 0"><input id="keyRemember" type="checkbox" checked> Remember on this device</label>
+      <div class="row"><button class="primary" type="submit">Open my notebook</button></div>
+      <p id="keyErr" class="bad small" style="margin-top:8px"></p>
+    </form>
+  </section>
+
+  <!-- status line -->
+  <div id="status" class="card hidden"></div>
+
+  <main id="app" class="hidden">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="talks" aria-selected="true">Talks</button>
+      <button role="tab" data-tab="squad" aria-selected="false">Squad</button>
+      <button role="tab" data-tab="next" aria-selected="false">Next match</button>
+      <button role="tab" data-tab="week" aria-selected="false">This week</button>
+    </nav>
+
+    <div class="panels">
+    <section data-panel="talks">
+      <div class="card">
+        <h2>Talks before match <span id="tMatch">—</span></h2>
+        <p id="tIntro" class="small"></p>
+        <p class="small muted">Suggestions use the character table in the game's help and what each player's card remembers (✓ worked, ✗ backfired, ~ nothing much). Every player also has a secret soft spot and sore spot that you only find by trying.</p>
+        <div id="tList"></div>
+      </div>
+      <div class="card">
+        <h2>Team talk</h2>
+        <p id="ttStatus" class="small"></p>
+        <p id="ttPick"></p>
+        <label class="small muted" for="ttTone">What I said to the whole team this week (for your log)</label>
+        <select id="ttTone"></select>
+        <div id="ttLog" class="small" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section data-panel="squad" class="hidden">
+      <div class="card">
+        <h2>My squad</h2>
+        <p class="small muted">Energy: 4 is fresh, 2.5 or less is tired, 1.5 or less is worn out. A whole match costs about one dot.</p>
+        <div id="sqList"></div>
+      </div>
+    </section>
+
+    <section data-panel="next" class="hidden">
+      <div class="card">
+        <h2 id="nTitle">Next match</h2>
+        <p id="nWhen" class="small"></p>
+        <p id="nRule"></p>
+      </div>
+      <div class="card">
+        <h2>How they play</h2>
+        <p id="nUsual" class="small"></p>
+        <h3>Counterpicks</h3>
+        <p class="small muted">From the counter table in the game's help. An answer gives an edge, not a sure win: clearly better players still win through it.</p>
+        <div id="nCounter"></div>
+        <div id="nShoot" class="small" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>Their players</h2>
+        <div id="nPlayers" class="small"></div>
+      </div>
+      <div class="card">
+        <h2>Their matches this league</h2>
+        <div id="nMatches"></div>
+      </div>
+    </section>
+
+    <section data-panel="week" class="hidden">
+      <div class="card">
+        <h2>My matches this week</h2>
+        <p id="wTrash" class="small"></p>
+        <div id="wList"></div>
+      </div>
+    </section>
+
+    </div>
+
+    <div class="foot">
+      <div id="updated"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="btnReload" type="button">Refresh</button>
+        <button id="btnExport" type="button">Save my log as a file</button>
+        <label class="small"><button id="btnImport" type="button">Load a log file</button><input id="importIn" type="file" accept="application/json,.json" class="hidden"></label>
+        <button id="btnForget" type="button">Forget my key</button>
+      </div>
+      <p class="small" style="margin-top:8px">The talk log lives in this browser only. Open the notebook once a week, after your talks, so every talk gets logged. Use "Save my log as a file" to move it to another device.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+'use strict';
+// ───────── the game's public words (from its help and screens) ─────────
+const API = 'https://qslofkasphxcmfzgsdry.supabase.co/functions/v1/b3';
+const PUB = 'sb_publishable_w6gn-2QkaS6eDAcsryYh-A_xJIFDMBo';   // the game's public key, the same one that is in its own page
+const RULES = {"iron":["Iron legs: no substitutions!","Your three starters play every minute. Slow tempo saves legs, a press burns them."],"first11":["First to eleven wins!","Short game. Helps a fast tempo and a strong first three."],"paint":["Close shots count three, long shots only two!","Helps tall teams that play inside. A zone protects the hoop."],"tall_out":["The tallest player sits out!","Hurts teams built around one giant. Yours cannot play, theirs neither."],"attack":["Attackers' week: Attack counts double!","Helps teams full of attackers. Defence counts half. Start your best shooters."],"defence":["Defenders' week: every steal is a point!","Helps defensive teams. Defence counts double, and a press that works is gold."],"speed":["Runners' week: fast breaks score three!","Helps quick teams. Speed counts double and the faster three break away all game."],"tiny_court":["The court is the size of a rug!","Helps tall teams. Height decides everything, speed counts for nothing."],"low_ceiling":["The ceiling is very low!","Helps small teams. Tall players have to duck and shoot worse."],"three5":["Long shots count FOUR!","Helps outside shooters. A zone defence gets punished."],"bench":["Bench week: substitutes score double, for half a match!","Helps deep squads. Who you name as substitute matters most."],"slippery":["The ball is buttered!","Twice the fumbles. Helps pressing teams and calm heads."],"hotheads":["Furious players score +1!","Helps a team with angry players. Do you dare make someone fume?"],"party":["Happy players score +1!","Helps a happy locker room. Your talks are worth points this week."],"no_dribble":["No dribbling. Passes only!","Speed is useless and more balls are lost. A team that trusts its coach passes better; players who ignore the plan ruin everything."],"oldhands":["Veterans' night: players aged 30 or more score +1!","Helps a squad with experience. Start your veterans."],"heavy":["Heavyweights' night: fat players score +1!","Helps the big bodies. Start your heaviest players."],"rookies":["Rookies' night: players aged 23 or younger score +1!","Helps a young squad. Start your rookies."],"medium":["Medium players' night: players of medium height score +1!","Helps the middle sizes: not tiny, not tall. Start your medium players."],"top_out":["The top scorer sits out!","Each team plays without the player who has scored the most points for it in this league. Helps deep squads. Before a first match it is the best attacker."],"rebounds":["Rebound frenzy: every offensive rebound is a point!","Helps tall and heavy teams. Crash the boards."],"freshlegs":["Well-rested night: rested players score +1!","Helps the team that rested its players: +1 a basket for anyone with at least three and a half energy dots before the match."],"underdog":["Underdog week: the team lower in the table starts 5 points up!","Helps the underdog. Lower winning percentage, five points before tip-off."],"first20":["First to twenty wins!","A short match that costs half the energy. Half-time comes when a team has ten points, and four points apart is already ahead or behind. A coin toss gives the first ball."]};
+const TONES = ['praise', 'comfort', 'challenge', 'demand', 'shout', 'joke', 'honest', 'calm', 'space'];
+const TONE = {praise: 'Praise', comfort: 'Comfort', challenge: 'Challenge', demand: 'Demand more', shout: 'Shout', joke: 'Joke', honest: 'Be honest', calm: 'Calm down', space: 'Give space'};
+const MOOD = {happy: 'buzzing', cool: 'locked in', ok: 'fine', nervous: 'anxious', sad: 'sulking', angry: 'fuming'};
+const TRUST = ['does not trust you', 'is wary of you', 'is unsure about you', 'trusts you', 'would run through a wall for you'];
+// The character table from the game's help ("Talk to your players"): right talk, weak spot, quiet matches before feeling ignored.
+const CHAR = {
+  veteran:   {name: 'Old hand', right: ['challenge', 'demand', 'honest'], weak: [], coldWeak: ['praise'], quiet: 3, note: 'Praise after a bad game backfires.'},
+  easygoing: {name: 'Easy-going', right: ['honest', 'joke'], weak: [], quiet: 4, note: 'Talks move them less.'},
+  loner:     {name: 'Loner', right: ['space', 'honest', 'challenge'], fav: 'space', weak: ['praise'], quiet: 999, note: 'Never minds silence. Give space is their favourite.'},
+  fighter:   {name: 'Fighter', right: ['challenge', 'demand', 'shout'], weak: ['comfort', 'praise'], quiet: 3, note: 'Fuming is good for a fighter, but they ignore the plan when fuming.'},
+  worrier:   {name: 'Worrier', right: ['comfort', 'calm', 'honest'], weak: ['shout', 'space'], quiet: 2, note: 'Needs a talk before every match; anxious after a loss.'},
+  pleaser:   {name: 'People-pleaser', right: ['praise', 'comfort', 'calm'], weak: ['shout', 'demand', 'space'], quiet: 2, note: 'Needs a talk before every match; anxious after a loss.'},
+  showoff:   {name: 'Proud', right: ['praise', 'challenge'], weak: ['shout', 'space'], quiet: 2, note: 'Needs to start: fumes on the bench, and hates being ignored.'},
+  hothead:   {name: 'Hot-tempered', right: ['comfort', 'joke', 'space'], weak: ['challenge', 'demand', 'shout', 'calm'], quiet: 2, note: 'Needs calm handling.'},
+  joker:     {name: 'Joker', right: ['joke', 'praise', 'comfort'], weak: ['demand', 'shout', 'space'], quiet: 2, note: 'Runs on fun.'},
+};
+const SHEET = {tempo: ['slow', 'steady', 'fast'], shots: ['inside', 'mixed', 'outside'], off: ['share', 'star ball', 'set plays'], def: ['man', 'zone', 'press'], guard: ['as normal', 'shadow', 'deny'], boards: ['get back', 'balanced', 'crash']};
+const DIAL = {tempo: 'Tempo', shots: 'Shots', off: 'Attack', def: 'Defence', guard: 'Their star', boards: 'Rebounds'};
+const ORDER = {press: 'Press them', zone: 'Drop into a zone', slow: 'Slow the game down', fast: 'Speed the game up', outside: 'Shoot from outside', inside: 'Shoot from inside', fresh: 'Fresh legs', star: 'Everything through one player'};
+// The counter table from the game's help ("Every plan has an answer").
+const COUNTER = [
+  {dial: 'shots', theirs: 2, pick: 'Defence: press', why: 'Pressure on the ball makes long shots clearly harder.', check: (r) => r.def === 2},
+  {dial: 'shots', theirs: 0, pick: 'Defence: zone', why: 'It packs the space under the hoop, so close shots get hard.', check: (r) => r.def === 1},
+  {dial: 'def', theirs: 1, pick: 'Shots: outside, or Attack: set plays if your players trust you', why: 'A zone leaves long shots open; rehearsed moves pull it apart (with full trust about half its grip is gone, with no trust nothing).', check: (r) => r.shots === 2 || r.off === 2},
+  {dial: 'off', theirs: 2, pick: 'Defence: press', why: 'It breaks their rhythm, less so if they also shoot inside.', check: (r) => r.def === 2},
+  {dial: 'def', theirs: 2, pick: 'Shots: inside', why: 'A beaten press leaves easy close shots behind it, and it tires the team that plays it.', check: (r) => r.shots === 0},
+  {dial: 'def', theirs: 0, pick: 'No counter: better players decide', why: 'Man to man is the safe defence: no gift, no gap, the dots decide.', check: null},
+];
+
+// ───────── small helpers ─────────
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k === 'class') el.className = v; else if (k === 'text') el.textContent = v; else el.setAttribute(k, v); }
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return el;
+}
+const fill = (el, ...kids) => { el.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false)); };
+const chip = (text, cls) => h('span', {class: 'chip' + (cls ? ' ' + cls : '')}, text);
+const first = (name) => String(name || '').split(' ')[0];
+const when = (ms) => ms ? new Date(ms).toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—';
+const plain = (html) => { const d = document.createElement('div'); d.innerHTML = ''; const t = new DOMParser().parseFromString(String(html || ''), 'text/html'); return (t.body.textContent || '').trim(); };
+const planWords = (s) => s ? Object.keys(SHEET).map((k) => SHEET[k][s[k]]).filter((x) => x && x !== 'as normal' && x !== 'balanced').join(' · ') : '—';
+const ruleName = (k) => (RULES[k] && RULES[k][0]) || k || '—';
+
+// storage: every read and write may fail (private windows, blocked storage); the page works without it
+const store = {
+  get(k, d, s) { try { const v = (s ? sessionStorage : localStorage).getItem('b3n:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v, s) { try { (s ? sessionStorage : localStorage).setItem('b3n:' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem('b3n:' + k); sessionStorage.removeItem('b3n:' + k); } catch (e) {} },
+};
+let KEY = store.get('key', null) || store.get('key', null, true);
+
+// ───────── talking to the game's server ─────────
+async function call(body) {
+  for (let i = 0; i < 6; i++) {
+    const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json', apikey: PUB, Authorization: 'Bearer ' + PUB}, body: JSON.stringify(body), referrerPolicy: 'no-referrer'});
+    if (!r.ok) throw new Error('The game server answered ' + r.status + '.');
+    const out = await r.json();
+    if (out.busy) { status('The game is playing a match day right now. Trying again in a moment…'); await new Promise((res) => setTimeout(res, 15000)); continue; }
+    if (out.error) throw new Error('The game says: ' + String(out.error).slice(0, 160));
+    return out;
+  }
+  throw new Error('The game stayed busy. Try again in a few minutes.');
+}
+function status(text, isErr) { const s = $('status'); s.classList.toggle('hidden', !text); fill(s, h('p', {class: isErr ? 'bad' : 'muted'}, text || '')); }
+
+// a compact copy of one match day: what every manager can read in the match reports
+function compactRound(r) {
+  const out = [];
+  for (const m of r.matches || []) {
+    for (const [side, tid, oid, tn, on, us, them] of [['ra', m.a, m.b, m.an, m.bn, m.sa, m.sb], ['rb', m.b, m.a, m.bn, m.an, m.sb, m.sa]]) {
+      const d = m[side] || {}, hf = d.half || null, tr = d.trash;
+      out.push({id: tid, t: tn, oid, o: on, us, them, rule: m.rule || r.rule, s: d.sheet || null,
+        h: hf ? {c: hf.cond, us: hf.us, th: hf.them, o: hf.order || null, w: hf.who || null, k: hf.talk || null} : null,
+        tr: (tr && typeof tr === 'object' ? tr.line : tr) || null,
+        b: (d.box || []).filter((x) => x.length >= 13).map((x) => [x[1], x[2], x[3], x[4], x[5], x[6], x[7], x.length > 14 ? x[13] : null, x.length > 14 ? x[14] : null])});
+    }
+  }
+  return out;
+}
+
+async function loadAll(quiet) {
+  if (!quiet || !STATE) status('Reading your team from the game…');
+  const ping = await call({a: 'ping'});
+  const view = await call({a: 'view', key: KEY});
+  if (view.phase !== 'week' || !view.me) throw new Error('That key has no team in the online league yet.');
+  const L = view.league.no, played = view.league.match_no - 1;
+  const cache = store.get('rounds:' + L, {});
+  for (let M = 1; M <= played; M++) {
+    if (cache[M] && (M < played || cache[M].final)) continue;
+    if (!quiet || !STATE) status('Reading the match reports: match day ' + M + ' of ' + played + '…');
+    const r = (await call({a: 'round', key: KEY, league: L, match: M})).round || {};
+    if (r.matches && r.matches.length) cache[M] = {rows: compactRound(r), final: M < played};
+  }
+  for (const k of Object.keys(cache)) if (+k > played) delete cache[k];
+  if (!store.set('rounds:' + L, cache)) { /* too big or blocked: fine, it is fetched again next time */ }
+  const rows = Object.entries(cache).flatMap(([M, c]) => c.rows.map((x) => ({...x, m: +M})));
+  return {ping, view, rows};
+}
+
+// ───────── the talk log ─────────
+// The game remembers each player's latest result per tone and the last tone used, not a list. So the notebook writes the
+// list itself whenever it is opened: this week's talk while it is fresh, or last week's if it was opened only after the match.
+function logOf(teamId) { return store.get('log:' + teamId, {talks: [], team: {}}); }
+function updateLog(view) {
+  const me = view.me, L = view.league.no, N = view.league.match_no, log = logOf(me.id), now = Date.now();
+  for (const p of me.players || []) {
+    const mine = log.talks.filter((e) => e.pid === p.id && e.lg === L).sort((a, b) => a.m - b.m), last = mine[mine.length - 1];
+    if (!p.lastTone) continue;
+    const res = (p.notes || {})[p.lastTone] || null, text = plain(p.lastRes);
+    const flat = /said the same last time/.test(text);
+    if (p.talked) {
+      const e = mine.find((x) => x.m === N);
+      if (e) { e.tone = p.lastTone; e.res = flat ? 'flat' : res; if (text) e.text = text; e.mood = p.mood; }
+      else log.talks.push({lg: L, m: N, pid: p.id, name: p.n, tone: p.lastTone, res: flat ? 'flat' : res, text, mood: p.mood, at: now});
+    } else if (!mine.some((x) => x.m === N - 1) && N > 1 && (!last || last.tone !== p.lastTone)) {
+      log.talks.push({lg: L, m: N - 1, pid: p.id, name: p.n, tone: p.lastTone, res, text: '', late: true, at: now});
+    }
+  }
+  store.set('log:' + me.id, log);
+  return log;
+}
+
+// ───────── suggestions, from what every player can see ─────────
+function readTalk(p, ignoreRepeat) {
+  const c = CHAR[p.temp]; if (!c) return null;
+  const notes = p.notes || {};
+  const out = TONES.map((t) => {
+    const mark = notes[t], right = c.right.includes(t), weak = c.weak.includes(t) || (p.cold && (c.coldWeak || []).includes(t));
+    let score = 0, why = [];
+    if (!ignoreRepeat && t === p.lastTone) return {t, score: -1, why: 'Said last time: the same words twice in a row fall flat.'};
+    if (mark === 'bad') { score = -5; why.push(right ? 'Backfired although their character likes it: likely their sore spot.' : 'Backfired before.'); }
+    else if (mark === 'good') { score = right ? 3 : 4; why.push(right ? 'Worked before.' : 'Worked although the help does not list it for their character: likely their soft spot.'); }
+    else if (weak) { score = -3; why.push(p.cold && (c.coldWeak || []).includes(t) ? 'After a bad game this backfires with ' + c.name.toLowerCase() + 's.' : 'A weak spot of ' + c.name.toLowerCase() + 's in the help.'); }
+    else if (right) { score = 2 + (c.fav === t ? 0.5 : 0) + (mark === 'meh' ? -0.5 : 0); why.push(c.fav === t ? 'Their favourite, says the help.' : 'A right talk for ' + c.name.toLowerCase() + 's in the help.'); if (mark === 'meh') why.push('Only a nod last time: older players sometimes just nod.'); if (!mark) why.push('Not tried with this player yet.'); }
+    else { score = mark === 'meh' ? -0.5 : -0.3; why.push(mark === 'meh' ? 'Did little last time.' : 'The help says nothing either way: an experiment.'); }
+    return {t, score, why: why.join(' ')};
+  }).sort((a, b) => b.score - a.score);
+  return out;
+}
+function quietLeft(p) { const c = CHAR[p.temp]; return c ? c.quiet - (p.quiet || 0) : 9; }
+
+// ───────── drawing ─────────
+let STATE = null;
+function lineup(me) {
+  let st = [...(me.starters || [])], sb = [...(me.subs || [])]; const mins = me.mins || null;
+  if (st.length === 3 && sb.length === 2 && mins && [...st, ...sb].every((i) => i in mins)) { const five = [...st, ...sb].sort((a, b) => (mins[b] || 0) - (mins[a] || 0) || (st.includes(a) ? -1 : 1)); st = five.slice(0, 3); sb = five.slice(3); }
+  return {st, sb, mins};
+}
+function drawTalks(view, log) {
+  const me = view.me, N = view.league.match_no, L = view.league.no, ps = me.players || [];
+  $('tMatch').textContent = N;
+  const done = ps.filter((p) => p.talked).length;
+  $('tIntro').textContent = done === ps.length ? 'You have talked to all ' + ps.length + ' players this week. The suggestions are for your next talks, after the match.' : 'You have talked to ' + done + ' of ' + ps.length + ' players this week.';
+  const MARK = {good: '✓', bad: '✗', meh: '~', flat: '='};
+  const order = [...ps].sort((a, b) => (a.talked - b.talked) || quietLeft(a) - quietLeft(b));
+  fill($('tList'), order.map((p) => {
+    const c = CHAR[p.temp] || {name: p.temp}, k = readTalk(p) || [], best = k[0], next = k[1];
+    const left = quietLeft(p);
+    const tag = p.talked ? chip('talked: ' + TONE[p.lastTone], '') : chip(p.ignored ? 'feels ignored: talk now' : left <= 1 ? 'talk now or they feel ignored' : 'not talked yet', p.ignored || left <= 1 ? 'bad' : 'warn');
+    const avoid = k.filter((x) => x.score <= -3).map((x) => TONE[x.t]);
+    const tried = TONES.filter((t) => (p.notes || {})[t]).map((t) => MARK[p.notes[t]] + ' ' + TONE[t]);
+    const cc = CHAR[p.temp] || {right: [], weak: []}, spots = [];
+    for (const t of TONES) { const m = (p.notes || {})[t];
+      if (m === 'bad' && cc.right.includes(t)) spots.push('likely sore spot: ' + TONE[t] + ' (backfired, though ' + (cc.name || '').toLowerCase() + 's usually like it)');
+      if (m === 'good' && !cc.right.includes(t)) spots.push('likely soft spot: ' + TONE[t] + ' (worked, though the help does not list it)'); }
+    const hist = log.talks.filter((e) => e.pid === p.id && e.lg === L).sort((a, b) => b.m - a.m);
+    return h('div', {class: 'player'},
+      h('div', {class: 'row spread'}, h('span', {class: 'pname'}, p.n), tag),
+      h('div', {class: 'small muted'}, c.name + (p.age ? ', ' + p.age : '') + ' · ' + (MOOD[p.mood] || p.mood) + ' · ' + (TRUST[(p.trust ?? 0) + 2] || '')),
+      best ? h('p', {style: 'margin:8px 0 2px'}, h('span', {class: 'muted small'}, p.talked ? 'Next time say ' : 'Say '), h('span', {class: 'say good'}, TONE[best.t])) : null,
+      best ? h('p', {class: 'small'}, best.why) : null,
+      h('dl', {class: 'kv'},
+        next && next.score > 0 ? [h('dt', {}, 'Then try'), h('dd', {}, TONE[next.t])] : null,
+        avoid.length ? [h('dt', {}, 'Avoid'), h('dd', {class: 'bad'}, avoid.join(', '))] : null,
+        [h('dt', {}, 'Card says'), h('dd', {}, tried.length ? tried.join(', ') : 'nothing tried yet')],
+        spots.length ? [h('dt', {}, 'Secret spots'), h('dd', {}, spots.join('; '))] : null),
+      c.note ? h('p', {class: 'small muted', style: 'margin-top:6px'}, c.note) : null,
+      hist.length ? h('details', {}, h('summary', {class: 'small'}, 'My talks with ' + first(p.n) + ' (' + hist.length + ')'),
+        h('ul', {class: 'log'}, hist.map((e) => h('li', {}, h('span', {class: 'wk'}, 'Match ' + e.m), h('span', {}, TONE[e.tone] + ' ', e.res ? h('span', {class: e.res === 'good' ? 'good' : e.res === 'bad' ? 'bad' : 'muted'}, MARK[e.res] || '') : null, e.text ? h('span', {class: 'muted'}, ' · ' + e.text) : null, e.late ? h('span', {class: 'muted'}, ' (logged after the match)') : null))))) : h('p', {class: 'small muted', style: 'margin-top:6px'}, 'No talks logged yet. They are logged each time you open the notebook.'));
+  }));
+  // team talk: each player likes it, dislikes it or does not care, by the same taste he shows in private
+  const opts = TONES.map((t) => { const yes = [], no = [];
+    for (const p of ps) { const k = readTalk(p, true); if (!k) continue; const s = k.find((x) => x.t === t).score; if (s >= 2) yes.push(first(p.n)); else if (s <= -3) no.push(first(p.n)); }
+    return {t, yes, no, net: yes.length - no.length}; }).sort((a, b) => b.net - a.net || a.no.length - b.no.length);
+  const b = opts[0];
+  $('ttStatus').textContent = me.teamTalked ? 'Done this week.' : 'Not done yet this week.';
+  fill($('ttPick'), h('span', {class: 'muted small'}, me.teamTalked ? 'Next time: ' : 'Try: '), h('b', {}, TONE[b.t]), h('span', {class: 'small'}, ' · likely to like it: ' + (b.yes.join(', ') || 'nobody') + '; likely to dislike it: ' + (b.no.join(', ') || 'nobody') + '. More likes than dislikes and the whole team plays a little better next match.'));
+  const sel = $('ttTone'), key = L + ':' + N;
+  fill(sel, h('option', {value: ''}, '— not logged —'), TONES.map((t) => h('option', {value: t}, TONE[t])));
+  sel.value = (log.team || {})[key] || '';
+  sel.onchange = () => { const lg = logOf(me.id); lg.team = lg.team || {}; if (sel.value) lg.team[key] = sel.value; else delete lg.team[key]; store.set('log:' + me.id, lg); drawTeamLog(lg, L); };
+  drawTeamLog(log, L);
+}
+function drawTeamLog(log, L) {
+  const ent = Object.entries(log.team || {}).filter(([k]) => +k.split(':')[0] === L).sort((a, b) => +b[0].split(':')[1] - +a[0].split(':')[1]);
+  fill($('ttLog'), ent.length ? h('ul', {class: 'log'}, ent.map(([k, t]) => h('li', {}, h('span', {class: 'wk'}, 'Match ' + k.split(':')[1]), TONE[t]))) : null);
+}
+function drawSquad(view, rows) {
+  const me = view.me, {st, sb, mins} = lineup(me), ps = me.players || [];
+  const mine = rows.filter((r) => r.id === me.id);
+  const role = (p) => st.includes(p.id) ? 'starts' : sb.includes(p.id) ? 'bench' : 'sits out';
+  const order = [...ps].sort((a, b) => ['starts', 'bench', 'sits out'].indexOf(role(a)) - ['starts', 'bench', 'sits out'].indexOf(role(b)) || b.en - a.en);
+  fill($('sqList'), order.map((p) => {
+    const e = +p.en || 0, r = role(p), inj = (p.inj || 0) > 0;
+    const state = inj ? ['injured for ' + p.inj + ' match' + (p.inj > 1 ? 'es' : ''), 'bad'] : e <= 1.5 ? ['worn out', 'bad'] : e <= 2.5 ? ['tired', 'warn'] : ['fresh enough', 'good'];
+    let tip = null;
+    if (r === 'starts' && (inj || e <= 2.5)) tip = inj ? 'Injured but in the line-up: the best substitute takes his place.' : 'Tired and starting: rest him, or plan less playing time.';
+    else if (r !== 'starts' && e >= 3.5 && !inj) tip = 'Fresh: a good pick to start or come off the bench.';
+    const m3 = mine.flatMap((x) => x.b.filter((b) => b[0] === p.n)), made = m3.reduce((s, b) => s + (+b[5] || 0), 0), tried = m3.reduce((s, b) => s + (+b[6] || 0), 0), pts = m3.reduce((s, b) => s + (+b[2] || 0), 0);
+    const full = Math.floor(e), part = e - full >= 0.5;
+    return h('div', {class: 'player'},
+      h('div', {class: 'row spread'}, h('span', {class: 'pname'}, p.n), chip(r + (mins && mins[p.id] != null ? ' · ' + mins[p.id] + ' min' : ''), r === 'starts' ? 'good' : '')),
+      h('div', {class: 'row small'}, h('span', {class: 'dots', title: e.toFixed(1) + ' energy'}, '●'.repeat(full) + (part ? '◐' : '') + '○'.repeat(Math.max(0, 4 - full - (part ? 1 : 0)))), h('span', {}, e.toFixed(1)), chip(state[0], state[1]), h('span', {class: 'muted'}, (MOOD[p.mood] || p.mood) + ' · ' + ((CHAR[p.temp] || {}).name || p.temp))),
+      h('div', {class: 'small muted'}, 'Attack ' + (+p.sh).toFixed(1) + ' · Defence ' + (+p.df).toFixed(1) + ' · Speed ' + (+p.sp).toFixed(1) + (mine.length ? ' · ' + pts + ' pts, long shots ' + made + '/' + tried + ' this league' : '')),
+      tip ? h('p', {class: 'small ' + (r === 'starts' ? 'warn' : ''), style: 'margin-top:4px'}, tip) : null);
+  }));
+}
+function mode(list) { const c = new Map(); for (const x of list) if (x != null) c.set(x, (c.get(x) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0] || null; }
+function drawNext(view, rows) {
+  const me = view.me, opp = view.opp || {}, lg = view.league;
+  $('nTitle').textContent = opp.name ? 'Next: ' + opp.name : 'Next opponent not drawn yet';
+  $('nWhen').textContent = 'Match ' + lg.match_no + ' of ' + lg.of + ' · ' + when(lg.next_match_at) + (opp.name ? ' · they are ' + (opp.w ?? 0) + '–' + (opp.l ?? 0) : '');
+  fill($('nRule'), h('b', {}, 'Rule: ' + ruleName(lg.rule)), RULES[lg.rule] ? h('span', {class: 'small muted'}, ' ' + RULES[lg.rule][1]) : null);
+  const theirs = rows.filter((r) => r.id === opp.id).sort((a, b) => b.m - a.m);
+  if (!theirs.length) { fill($('nUsual'), opp.name ? opp.name + ' has not played yet this league.' : ''); fill($('nCounter')); fill($('nPlayers')); fill($('nMatches')); fill($('nShoot')); return; }
+  // their usual plan
+  const usual = Object.keys(SHEET).map((k) => { const m = mode(theirs.map((r) => r.s ? r.s[k] : null)); return m ? [k, m[0], m[1]] : null; }).filter(Boolean);
+  fill($('nUsual'), h('span', {}, 'Over ' + theirs.length + ' match' + (theirs.length > 1 ? 'es' : '') + ': '), usual.map(([k, v, n], i) => [i ? ' · ' : '', h('span', {}, DIAL[k] + ' ', h('b', {}, SHEET[k][v]), h('span', {class: 'muted'}, ' (' + n + '/' + theirs.length + ')'))]),
+    h('div', {class: 'muted', style: 'margin-top:4px'}, 'Half-time orders used: ' + (theirs.filter((r) => r.h && r.h.o).map((r) => ORDER[r.h.o] || r.h.o).join(', ') || 'none so far') + '.'));
+  // counterpicks from the help's table, with how each answer has done in this league so far
+  const at = new Map(rows.map((r) => [r.id + '|' + r.m, r]));
+  const recs = [];
+  for (const c of COUNTER) {
+    const u = usual.find(([k]) => k === c.dial); if (!u || u[1] !== c.theirs) continue;
+    let g = 0, w = 0;
+    if (c.check) for (const r of rows) { const o = at.get(r.oid + '|' + r.m); if (o && o.s && o.s[c.dial] === c.theirs && r.s && c.check(r.s)) { g++; if (r.us > r.them) w++; } }
+    recs.push(h('div', {class: 'player'}, h('div', {class: 'small muted'}, 'They play ' + DIAL[c.dial].toLowerCase() + ': ' + SHEET[c.dial][c.theirs]), h('div', {class: 'say ' + (c.check ? 'good' : '')}, c.pick), h('div', {class: 'small'}, c.why), c.check ? h('div', {class: 'small muted'}, g ? 'This league: teams that did this won ' + w + ' of ' + g + '.' : 'Not tried against them by anyone this league yet.') : null));
+  }
+  fill($('nCounter'), recs.length ? recs : h('p', {class: 'small'}, 'Their usual plan has no clear answer in the counter table. Play your own game.'));
+  // can my team shoot from outside? (range is hidden: the box scores tell)
+  const mineRows = rows.filter((r) => r.id === me.id), by = new Map();
+  for (const r of mineRows) for (const b of r.b) { const x = by.get(b[0]) || [0, 0]; x[0] += +b[5] || 0; x[1] += +b[6] || 0; by.set(b[0], x); }
+  const shooters = [...by].filter(([, [m, a]]) => a >= 4).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]);
+  fill($('nShoot'), shooters.length ? [h('b', {}, 'Your long shots this league: '), shooters.map(([n, [m, a]]) => first(n) + ' ' + m + '/' + a).join(', '), h('span', {class: 'muted'}, '. Range is hidden in the game; the box scores show who has a touch from outside.')] : null);
+  // their players, from the box scores
+  const tot = new Map();
+  for (const r of theirs) r.b.forEach((b, i) => { const x = tot.get(b[0]) || {pts: 0, g: 0, st: 0, m3: 0, a3: 0, cm: 0, cl: 0}; x.pts += +b[2] || 0; x.g++; if (i < 3) x.st++; x.m3 += +b[5] || 0; x.a3 += +b[6] || 0; if ((+b[7] || 0) >= 2) { x.cl++; x.cm += +b[7]; } tot.set(b[0], x); });
+  const list = [...tot].sort((a, b) => b[1].pts - a[1].pts);
+  const top = list[0];
+  fill($('nPlayers'),
+    top ? h('p', {}, h('b', {}, first(top[0]) + ' ' + top[0].split(' ').slice(1).join(' ')), ' is their top scorer: ' + top[1].pts + ' points in ' + top[1].g + ' matches.' + (lg.rule === 'top_out' ? ' Under this rule their top scorer sits out.' : ' Whether to shadow or deny him is your call.')) : null,
+    h('div', {class: 'scroll'}, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Player'), h('th', {}, 'Started'), h('th', {}, 'Pts'), h('th', {}, 'Long shots'), h('th', {}, 'Clutch'))),
+      h('tbody', {}, list.map(([n, x]) => h('tr', {}, h('td', {}, n), h('td', {}, x.st + '/' + theirs.length), h('td', {}, x.pts), h('td', {}, x.m3 + '/' + x.a3), h('td', {}, x.cl ? x.cm + ' made late in ' + x.cl + ' match' + (x.cl > 1 ? 'es' : '') : '—')))))),
+    h('p', {class: 'muted', style: 'margin-top:6px'}, 'Clutch: 2 or more shots made in crunch time in a match. The first three in each box score started.'));
+  fill($('nMatches'), theirs.map((r) => h('div', {class: 'player'},
+    h('div', {class: 'row spread'}, h('span', {}, 'Match ' + r.m + ' vs ' + r.o), chip((r.us > r.them ? 'W ' : 'L ') + r.us + '–' + r.them, r.us > r.them ? 'good' : 'bad')),
+    h('div', {class: 'small'}, planWords(r.s) + ' · rule: ' + ruleName(r.rule)),
+    r.h ? h('div', {class: 'small muted'}, 'Half-time ' + r.h.us + '–' + r.h.th + ' (' + r.h.c + ')' + (r.h.o ? ': ' + (ORDER[r.h.o] || r.h.o) + (r.h.w ? ' (' + r.h.w + ')' : '') : ': no order') + (r.h.k ? ', talk: ' + (TONE[r.h.k] || r.h.k) : '')) : null,
+    r.tr ? h('div', {class: 'small muted'}, 'Trash talk: “' + r.tr + '”') : null)));
+}
+function teamRow(view, name) { const all = [...(view.table || []), ...((view.divs || []).flatMap((d) => d.table || []))]; return all.find((t) => t.name === name) || null; }
+function drawWeek(view) {
+  const me = view.me, days = ((view.week || {}).days || []);
+  const used = me.trashUsed, set = me.trash;
+  $('wTrash').textContent = me.trashWeek === false ? '' : used ? 'Trash talk: used this week.' : set ? 'Trash talk: set for your next match.' : 'Trash talk: not used yet this week. The help says to save it for the match where it counts most.';
+  const mineDays = days.filter((d) => d.opp);
+  const recs = mineDays.map((d) => { const t = teamRow(view, d.opp) || {}; const g = (t.w || 0) + (t.l || 0); return {d, t, pct: g ? (t.w || 0) / g : 0, diff: (t.pf || 0) - (t.pa || 0)}; });
+  const big = [...recs].sort((a, b) => b.pct - a.pct || b.diff - a.diff)[0];
+  fill($('wList'), recs.length ? recs.map((x) => h('div', {class: 'player'},
+    h('div', {class: 'row spread'}, h('span', {class: 'pname'}, 'Match ' + x.d.m + ' vs ' + x.d.opp), x === big && recs.length > 1 ? chip('toughest this week', 'warn') : null),
+    h('div', {class: 'small'}, when(x.d.at)),
+    h('div', {class: 'small muted'}, x.t.name ? (x.t.w ?? 0) + '–' + (x.t.l ?? 0) + (x.t.fm ? ' · form ' + x.t.fm : '') + ' · points ' + (x.diff > 0 ? '+' : '') + x.diff + (x.t.ls ? ' · last plan: ' + planWords(x.t.ls) : '') : ''))) : h('p', {class: 'small'}, 'No more matches for you this week.'));
+}
+function drawAll() {
+  const {view, rows, ping} = STATE, log = updateLog(view);
+  $('sub').textContent = view.me.name + ' · ' + view.league.name;
+  drawTalks(view, log); drawSquad(view, rows); drawNext(view, rows); drawWeek(view);
+  fill($('updated'), h('span', {class: 'live', title: 'Updates by itself'}), 'Read from the game ' + when(Date.now()) + ' · updates by itself after each match while open · game build ' + (ping.build || '?'));
+  scheduleRefresh(view);
+}
+
+// ───────── staying up to date ─────────
+// The page reads the game again a few minutes after each match (results, moods, energy and the new opponent), and whenever
+// it comes back into view with data more than ten minutes old (a phone that was locked, a tab left open overnight).
+let LOADED_AT = 0, TIMER = null, BUSY = false;
+function scheduleRefresh(view) {
+  clearTimeout(TIMER); LOADED_AT = Date.now();
+  const at = view.league.next_match_at; if (!at) return;
+  const wait = at + 5 * 60 * 1000 - Date.now();
+  if (wait > 0 && wait < 24 * 3600 * 1000) TIMER = setTimeout(() => refresh(), wait);
+}
+async function refresh() {
+  if (BUSY || !KEY) return; BUSY = true;
+  try { await start(true); } finally { BUSY = false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && STATE && Date.now() - LOADED_AT > 10 * 60 * 1000) refresh(); });
+
+// ───────── screens ─────────
+function showKey(msg) { $('keyScreen').classList.remove('hidden'); $('app').classList.add('hidden'); status(''); $('keyErr').textContent = msg || ''; }
+async function start(quiet) {
+  if (!KEY) { showKey(); return; }
+  $('keyScreen').classList.add('hidden');
+  try { STATE = await loadAll(quiet); status(''); $('app').classList.remove('hidden'); drawAll(); }
+  catch (e) { if (/no team/i.test(e.message)) { showKey(e.message); return; } status(e.message + ' Check your connection and press Refresh.', true); $('app').classList.toggle('hidden', !STATE); }
+}
+$('keyForm').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const k = $('keyIn').value.trim().toLowerCase();
+  if (!/^[a-f0-9]{32}$/.test(k)) { $('keyErr').textContent = 'That is not a team key. It is 32 letters and numbers, from the game\'s Table tab.'; return; }
+  KEY = k; $('keyIn').value = '';
+  store.del('key');
+  if ($('keyRemember').checked) store.set('key', k); else store.set('key', k, true);
+  start();
+});
+$('btnForget').addEventListener('click', () => { store.del('key'); KEY = null; STATE = null; showKey('Your key is gone from this browser. Your talk log is still here.'); });
+$('btnReload').addEventListener('click', () => refresh());
+$('btnExport').addEventListener('click', () => {
+  if (!STATE) return; const id = STATE.view.me.id, data = {app: '3nD notebook', team: STATE.view.me.name, teamId: id, saved: new Date().toISOString(), log: logOf(id)};
+  const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'})), download: '3nD-notebook-log.json'}); document.body.append(a); a.click(); a.remove();
+});
+$('btnImport').addEventListener('click', () => $('importIn').click());
+$('importIn').addEventListener('change', async () => {
+  const f = $('importIn').files[0]; if (!f || !STATE) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!d || d.teamId !== STATE.view.me.id || !d.log || !Array.isArray(d.log.talks)) throw new Error('This file is not a log of this team.');
+    const cur = logOf(d.teamId), seen = new Set(cur.talks.map((e) => e.lg + ':' + e.m + ':' + e.pid));
+    for (const e of d.log.talks) if (e && typeof e.tone === 'string' && TONES.includes(e.tone) && !seen.has(e.lg + ':' + e.m + ':' + e.pid)) cur.talks.push({lg: +e.lg, m: +e.m, pid: e.pid, name: String(e.name || ''), tone: e.tone, res: ['good', 'bad', 'meh', 'flat'].includes(e.res) ? e.res : null, text: String(e.text || '').slice(0, 200), late: !!e.late, at: +e.at || 0});
+    cur.team = Object.assign({}, Object.fromEntries(Object.entries(d.log.team || {}).filter(([, t]) => TONES.includes(t))), cur.team || {});
+    store.set('log:' + d.teamId, cur); drawAll(); status('Log loaded.');
+  } catch (e) { status(e.message, true); }
+  $('importIn').value = '';
+});
+for (const b of document.querySelectorAll('nav.tabs button')) b.addEventListener('click', () => {
+  for (const x of document.querySelectorAll('nav.tabs button')) x.setAttribute('aria-selected', String(x === b));
+  for (const s of document.querySelectorAll('[data-panel]')) s.classList.toggle('hidden', s.dataset.panel !== b.dataset.tab);
+  store.set('tab', b.dataset.tab); window.scrollTo(0, 0);
+});
+{ const t = store.get('tab', 'talks'); const b = document.querySelector('nav.tabs button[data-tab="' + t + '"]'); if (b && t !== 'talks') b.click(); }
+start();
+</script>
+</body>
+</html>
