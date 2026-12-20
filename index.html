@@ -19,10 +19,10 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
-.wrap { max-width: 760px; margin: 0 auto; padding: 12px 16px 96px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 12px 16px 80px; }
 h1 { font-size: 20px; margin: 4px 0 2px; }
-h2 { font-size: 17px; margin: 0 0 6px; }
-h3 { font-size: 15px; margin: 14px 0 6px; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+h3 { font-size: 15px; margin: 16px 0 6px; }
 p { margin: 0 0 8px; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
@@ -32,142 +32,124 @@ p { margin: 0 0 8px; }
 button, select, input[type=text], input[type=password] { font: inherit; color: inherit; }
 button { background: var(--chip); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
 button.primary { background: var(--accent); color: #fff; border-color: transparent; }
-button.link { background: none; border: none; padding: 4px 0; color: var(--accent); text-decoration: underline; }
-input[type=text], input[type=password], select { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; }
+input[type=text], input[type=password], select { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; }
+select.inline { width: auto; padding: 4px 8px; font-size: 13px; }
 .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+b.good, .say { font-weight: 600; }
 .chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 9px; font-size: 13px; white-space: nowrap; }
-.chip.good { background: color-mix(in srgb, var(--good) 15%, transparent); }
-.chip.bad { background: color-mix(in srgb, var(--bad) 15%, transparent); }
-.chip.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); }
-nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.chip.good { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.chip.bad { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.chip.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 nav.tabs button { padding: 8px 4px; font-size: 14px; }
 nav.tabs button[aria-selected=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.player { border-top: 1px solid var(--line); padding: 12px 0; }
-.player:first-of-type { border-top: none; padding-top: 4px; }
+.item { border-top: 1px solid var(--line); padding: 10px 0; }
+.item:first-child { border-top: none; padding-top: 2px; }
 .pname { font-weight: 600; }
-.say { font-size: 16px; font-weight: 600; }
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 14px; }
-.kv dt { color: var(--muted); } .kv dd { margin: 0; }
-.log { list-style: none; margin: 6px 0 0; padding: 0; font-size: 14px; }
-.log li { padding: 3px 0; display: flex; gap: 8px; }
-.log .wk { color: var(--muted); min-width: 64px; }
-.dots { letter-spacing: 1px; font-size: 13px; }
+.line { font-size: 14px; margin-top: 3px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { color: var(--muted); font-weight: 500; font-size: 13px; }
+th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 13px; white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
 .scroll { overflow-x: auto; }
-.banner { border-left: 3px solid var(--warn); padding-left: 10px; }
+.bar { display: inline-block; height: 7px; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+.rule { border-left: 3px solid var(--warn); padding-left: 10px; font-size: 14px; }
 .hidden { display: none !important; }
-details summary { cursor: pointer; color: var(--accent); }
-.foot { margin-top: 20px; font-size: 13px; color: var(--muted); }
+.wide-only { display: none; }
+.foot { margin-top: 16px; font-size: 13px; color: var(--muted); }
 .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: middle; }
 @media (min-width: 1000px) {
-  .wrap { max-width: 1280px; padding: 20px 28px 60px; }
+  .wrap { max-width: 1320px; padding: 20px 28px 60px; }
   nav.tabs { display: none; }
-  .panels { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
+  .wide-only { display: block; }
+  table.wide-only { display: table; }
+  .narrow-only { display: none !important; }
+  .panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
   .panels > [data-panel].hidden { display: block !important; }
-  .panels > [data-panel="talks"] { grid-column: 1; grid-row: 1 / span 3; }
-  .panels > [data-panel="squad"], .panels > [data-panel="next"], .panels > [data-panel="week"] { grid-column: 2; }
-  #tList { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 20px; }
-  #tList .player:nth-child(2) { border-top: none; padding-top: 4px; }
-}
-@media (min-width: 1400px) {
-  .panels { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .panels > [data-panel="talks"] { grid-column: 1 / span 2; }
 }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="row spread">
-    <div>
-      <h1>3nD coach's notebook</h1>
-      <div class="muted small" id="sub">Your talks, your squad and your next opponent</div>
-    </div>
+  <header>
+    <h1>3nD coach's notebook</h1>
+    <div class="muted small" id="sub">—</div>
   </header>
 
-  <!-- key screen -->
-  <section id="keyScreen" class="card hidden">
+  <section id="keyScreen" class="card hidden" style="margin-top:12px">
     <h2>Add your team</h2>
-    <p>The notebook reads your team from the game with your team key. To find it, open the game, go to the <b>Table</b> tab and press <b>Play this team on another device</b>, then copy the key.</p>
-    <p class="small muted">Your key stays in this browser and is only ever sent to the game's own server. Anyone with your key can manage your team, so never share it.</p>
+    <p>In the game, open the <b>Table</b> tab, press <b>Play this team on another device</b> and copy the key.</p>
+    <p class="small muted">Your key stays in this browser and only goes to the game's own server. Never share it: anyone with it can manage your team.</p>
     <form id="keyForm" autocomplete="off">
-      <input id="keyIn" type="password" inputmode="text" placeholder="Paste your team key (32 letters and numbers)" spellcheck="false" autocapitalize="off" autocomplete="off">
+      <input id="keyIn" type="password" placeholder="Paste your team key" spellcheck="false" autocapitalize="off" autocomplete="off">
       <label class="row small" style="margin:10px 0"><input id="keyRemember" type="checkbox" checked> Remember on this device</label>
-      <div class="row"><button class="primary" type="submit">Open my notebook</button></div>
+      <button class="primary" type="submit">Open my notebook</button>
       <p id="keyErr" class="bad small" style="margin-top:8px"></p>
     </form>
   </section>
 
-  <!-- status line -->
-  <div id="status" class="card hidden"></div>
+  <div id="status" class="card hidden" style="margin-top:12px"></div>
 
   <main id="app" class="hidden">
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="talks" aria-selected="true">Talks</button>
       <button role="tab" data-tab="squad" aria-selected="false">Squad</button>
       <button role="tab" data-tab="next" aria-selected="false">Next match</button>
-      <button role="tab" data-tab="week" aria-selected="false">This week</button>
     </nav>
 
-    <div class="panels">
-    <section data-panel="talks">
-      <div class="card">
-        <h2>Talks before match <span id="tMatch">—</span></h2>
-        <p id="tIntro" class="small"></p>
-        <p class="small muted">Suggestions use the character table in the game's help and what each player's card remembers (✓ worked, ✗ backfired, ~ nothing much). Every player also has a secret soft spot and sore spot that you only find by trying.</p>
-        <div id="tList"></div>
-      </div>
-      <div class="card">
-        <h2>Team talk</h2>
-        <p id="ttStatus" class="small"></p>
-        <p id="ttPick"></p>
-        <label class="small muted" for="ttTone">What I said to the whole team this week (for your log)</label>
-        <select id="ttTone"></select>
-        <div id="ttLog" class="small" style="margin-top:8px"></div>
-      </div>
-    </section>
+    <div class="panels" style="margin-top:12px">
+      <section data-panel="talks">
+        <div class="card">
+          <div class="row spread"><h2 style="margin:0">Talks before match <span id="tMatch">—</span></h2><span id="tDone" class="small muted"></span></div>
+          <p id="tRule" class="rule hidden" style="margin-top:8px"></p>
+          <div id="tNarrow" class="narrow-only" style="margin-top:8px"></div>
+          <div class="scroll wide-only" style="margin-top:8px"><table id="tWide"></table></div>
+          <div class="item" style="margin-top:6px">
+            <div class="row spread"><span><span class="pname">Team talk</span> <span id="ttStatus" class="small muted"></span></span>
+              <label class="small muted row">I said <select id="ttTone" class="inline"></select></label></div>
+            <div id="ttPick" class="line"></div>
+            <div id="ttLog" class="line small muted"></div>
+          </div>
+        </div>
+      </section>
 
-    <section data-panel="squad" class="hidden">
-      <div class="card">
-        <h2>My squad</h2>
-        <p class="small muted">Energy: 4 is fresh, 2.5 or less is tired, 1.5 or less is worn out. A whole match costs about one dot.</p>
-        <div id="sqList"></div>
-      </div>
-    </section>
+      <section data-panel="squad" class="hidden">
+        <div class="card">
+          <h2>My squad</h2>
+          <p id="sRule" class="rule hidden"></p>
+          <div id="sNarrow" class="narrow-only"></div>
+          <div class="scroll wide-only"><table id="sWide"></table></div>
+        </div>
+      </section>
 
-    <section data-panel="next" class="hidden">
-      <div class="card">
-        <h2 id="nTitle">Next match</h2>
-        <p id="nWhen" class="small"></p>
-        <p id="nRule"></p>
-      </div>
-      <div class="card">
-        <h2>How they play</h2>
-        <p id="nUsual" class="small"></p>
-        <h3>Counterpicks</h3>
-        <p class="small muted">From the counter table in the game's help. An answer gives an edge, not a sure win: clearly better players still win through it.</p>
-        <div id="nCounter"></div>
-        <div id="nShoot" class="small" style="margin-top:8px"></div>
-      </div>
-      <div class="card">
-        <h2>Their players</h2>
-        <div id="nPlayers" class="small"></div>
-      </div>
-      <div class="card">
-        <h2>Their matches this league</h2>
-        <div id="nMatches"></div>
-      </div>
-    </section>
-
-    <section data-panel="week" class="hidden">
-      <div class="card">
-        <h2>My matches this week</h2>
-        <p id="wTrash" class="small"></p>
-        <div id="wList"></div>
-      </div>
-    </section>
-
+      <section data-panel="next" class="hidden">
+        <div class="card">
+          <h2 id="nTitle">Next match</h2>
+          <p id="nWhen" class="small"></p>
+          <p id="nRule" class="rule"></p>
+          <h3>Counterpicks</h3>
+          <div class="scroll"><table id="nCounter"></table></div>
+          <p id="nHalf" class="small muted" style="margin-top:8px"></p>
+          <p id="nShoot" class="small"></p>
+        </div>
+        <div class="card">
+          <h2>Their players</h2>
+          <p id="nTop" class="small"></p>
+          <div class="scroll"><table id="nPlayers"></table></div>
+        </div>
+        <div class="card">
+          <h2>Their matches</h2>
+          <div class="scroll"><table id="nMatches"></table></div>
+        </div>
+        <div class="card">
+          <h2>Coming up</h2>
+          <p id="wTrash" class="small muted"></p>
+          <div class="scroll"><table id="wList"></table></div>
+        </div>
+      </section>
     </div>
 
     <div class="foot">
@@ -175,16 +157,14 @@ details summary { cursor: pointer; color: var(--accent); }
       <div class="row" style="margin-top:8px">
         <button id="btnReload" type="button">Refresh</button>
         <button id="btnExport" type="button">Save my log as a file</button>
-        <label class="small"><button id="btnImport" type="button">Load a log file</button><input id="importIn" type="file" accept="application/json,.json" class="hidden"></label>
+        <button id="btnImport" type="button">Load a log file</button><input id="importIn" type="file" accept="application/json,.json" class="hidden">
         <button id="btnForget" type="button">Forget my key</button>
       </div>
-      <p class="small" style="margin-top:8px">The talk log lives in this browser only. Open the notebook once a week, after your talks, so every talk gets logged. Use "Save my log as a file" to move it to another device.</p>
     </div>
   </main>
 </div>
 
 <script>
-'use strict';
 // ───────── the game's public words (from its help and screens) ─────────
 const API = 'https://qslofkasphxcmfzgsdry.supabase.co/functions/v1/b3';
 const PUB = 'sb_publishable_w6gn-2QkaS6eDAcsryYh-A_xJIFDMBo';   // the game's public key, the same one that is in its own page
@@ -230,7 +210,7 @@ const fill = (el, ...kids) => { el.replaceChildren(...kids.flat(Infinity).filter
 const chip = (text, cls) => h('span', {class: 'chip' + (cls ? ' ' + cls : '')}, text);
 const first = (name) => String(name || '').split(' ')[0];
 const when = (ms) => ms ? new Date(ms).toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—';
-const plain = (html) => { const d = document.createElement('div'); d.innerHTML = ''; const t = new DOMParser().parseFromString(String(html || ''), 'text/html'); return (t.body.textContent || '').trim(); };
+const plain = (html) => { const t = new DOMParser().parseFromString(String(html || ''), 'text/html'); return (t.body.textContent || '').trim(); };
 const planWords = (s) => s ? Object.keys(SHEET).map((k) => SHEET[k][s[k]]).filter((x) => x && x !== 'as normal' && x !== 'balanced').join(' · ') : '—';
 const ruleName = (k) => (RULES[k] && RULES[k][0]) || k || '—';
 
@@ -334,141 +314,162 @@ function quietLeft(p) { const c = CHAR[p.temp]; return c ? c.quiet - (p.quiet ||
 
 // ───────── drawing ─────────
 let STATE = null;
+const TRUSTS = ['no trust', 'wary', 'unsure', 'trusts you', 'full trust'];
+const MARK = {good: '✓', bad: '✗', meh: '~', flat: '='};
+// fuming is good only for a fighter (he plays better angry); for everyone else it hurts
+const moodCls = (p) => p.mood === 'happy' || p.mood === 'cool' || (p.mood === 'angry' && p.temp === 'fighter') ? 'good' : p.mood === 'ok' ? '' : 'bad';
+const moodTxt = (p) => (MOOD[p.mood] || p.mood) + (p.mood === 'angry' && p.temp === 'fighter' ? ' (plays better)' : '');
+const tdx = (text, cls) => h('td', {class: cls || null}, text == null || text === '' ? '—' : text);
+const thead = (...cols) => h('thead', {}, h('tr', {}, cols.map((c) => Array.isArray(c) ? h('th', {class: c[1]}, c[0]) : h('th', {}, c))));
 function lineup(me) {
   let st = [...(me.starters || [])], sb = [...(me.subs || [])]; const mins = me.mins || null;
   if (st.length === 3 && sb.length === 2 && mins && [...st, ...sb].every((i) => i in mins)) { const five = [...st, ...sb].sort((a, b) => (mins[b] || 0) - (mins[a] || 0) || (st.includes(a) ? -1 : 1)); st = five.slice(0, 3); sb = five.slice(3); }
   return {st, sb, mins};
 }
+// one player's talk sheet: everything both layouts show
+function talkSheet(p, log, L) {
+  const c = CHAR[p.temp] || {name: p.temp, right: [], weak: []}, k = readTalk(p) || [];
+  const left = quietLeft(p);
+  const status = p.talked ? {text: 'talked: ' + TONE[p.lastTone], cls: ''} : p.ignored ? {text: 'feels ignored', cls: 'bad'} : left <= 1 ? {text: 'talk now', cls: 'bad'} : {text: 'not yet', cls: 'warn'};
+  const card = TONES.filter((t) => (p.notes || {})[t]).map((t) => {
+    const m = p.notes[t], spot = m === 'bad' && c.right.includes(t) ? ' (sore spot?)' : m === 'good' && !c.right.includes(t) ? ' (soft spot?)' : '';
+    return {text: MARK[m] + ' ' + TONE[t] + spot, cls: m === 'good' ? 'good' : m === 'bad' ? 'bad' : 'muted'};
+  });
+  const hist = log.talks.filter((e) => e.pid === p.id && e.lg === L).sort((a, b) => b.m - a.m);
+  return {p, c, best: k[0], next: k[1] && k[1].score > 0 ? k[1] : null, avoid: k.filter((x) => x.score <= -3).map((x) => TONE[x.t]), status, card, hist};
+}
+const histText = (hist, n) => hist.slice(0, n).map((e) => 'M' + e.m + ' ' + TONE[e.tone] + ' ' + (MARK[e.res] || '')).join(' · ');
+const cardSpans = (card) => card.length ? card.map((x, i) => [i ? ', ' : '', h('span', {class: x.cls}, x.text)]) : 'nothing tried';
+
 function drawTalks(view, log) {
-  const me = view.me, N = view.league.match_no, L = view.league.no, ps = me.players || [];
+  const me = view.me, N = view.league.match_no, L = view.league.no, ps = me.players || [], rule = view.league.rule;
   $('tMatch').textContent = N;
   const done = ps.filter((p) => p.talked).length;
-  $('tIntro').textContent = done === ps.length ? 'You have talked to all ' + ps.length + ' players this week. The suggestions are for your next talks, after the match.' : 'You have talked to ' + done + ' of ' + ps.length + ' players this week.';
-  const MARK = {good: '✓', bad: '✗', meh: '~', flat: '='};
-  const order = [...ps].sort((a, b) => (a.talked - b.talked) || quietLeft(a) - quietLeft(b));
-  fill($('tList'), order.map((p) => {
-    const c = CHAR[p.temp] || {name: p.temp}, k = readTalk(p) || [], best = k[0], next = k[1];
-    const left = quietLeft(p);
-    const tag = p.talked ? chip('talked: ' + TONE[p.lastTone], '') : chip(p.ignored ? 'feels ignored: talk now' : left <= 1 ? 'talk now or they feel ignored' : 'not talked yet', p.ignored || left <= 1 ? 'bad' : 'warn');
-    const avoid = k.filter((x) => x.score <= -3).map((x) => TONE[x.t]);
-    const tried = TONES.filter((t) => (p.notes || {})[t]).map((t) => MARK[p.notes[t]] + ' ' + TONE[t]);
-    const cc = CHAR[p.temp] || {right: [], weak: []}, spots = [];
-    for (const t of TONES) { const m = (p.notes || {})[t];
-      if (m === 'bad' && cc.right.includes(t)) spots.push('likely sore spot: ' + TONE[t] + ' (backfired, though ' + (cc.name || '').toLowerCase() + 's usually like it)');
-      if (m === 'good' && !cc.right.includes(t)) spots.push('likely soft spot: ' + TONE[t] + ' (worked, though the help does not list it)'); }
-    const hist = log.talks.filter((e) => e.pid === p.id && e.lg === L).sort((a, b) => b.m - a.m);
-    return h('div', {class: 'player'},
-      h('div', {class: 'row spread'}, h('span', {class: 'pname'}, p.n), tag),
-      h('div', {class: 'small muted'}, c.name + (p.age ? ', ' + p.age : '') + ' · ' + (MOOD[p.mood] || p.mood) + ' · ' + (TRUST[(p.trust ?? 0) + 2] || '')),
-      best ? h('p', {style: 'margin:8px 0 2px'}, h('span', {class: 'muted small'}, p.talked ? 'Next time say ' : 'Say '), h('span', {class: 'say good'}, TONE[best.t])) : null,
-      best ? h('p', {class: 'small'}, best.why) : null,
-      h('dl', {class: 'kv'},
-        next && next.score > 0 ? [h('dt', {}, 'Then try'), h('dd', {}, TONE[next.t])] : null,
-        avoid.length ? [h('dt', {}, 'Avoid'), h('dd', {class: 'bad'}, avoid.join(', '))] : null,
-        [h('dt', {}, 'Card says'), h('dd', {}, tried.length ? tried.join(', ') : 'nothing tried yet')],
-        spots.length ? [h('dt', {}, 'Secret spots'), h('dd', {}, spots.join('; '))] : null),
-      c.note ? h('p', {class: 'small muted', style: 'margin-top:6px'}, c.note) : null,
-      hist.length ? h('details', {}, h('summary', {class: 'small'}, 'My talks with ' + first(p.n) + ' (' + hist.length + ')'),
-        h('ul', {class: 'log'}, hist.map((e) => h('li', {}, h('span', {class: 'wk'}, 'Match ' + e.m), h('span', {}, TONE[e.tone] + ' ', e.res ? h('span', {class: e.res === 'good' ? 'good' : e.res === 'bad' ? 'bad' : 'muted'}, MARK[e.res] || '') : null, e.text ? h('span', {class: 'muted'}, ' · ' + e.text) : null, e.late ? h('span', {class: 'muted'}, ' (logged after the match)') : null))))) : h('p', {class: 'small muted', style: 'margin-top:6px'}, 'No talks logged yet. They are logged each time you open the notebook.'));
-  }));
+  $('tDone').textContent = done + ' of ' + ps.length + ' talked';
+  // mood rules make a mood worth points this match
+  const moodRule = {hotheads: ['angry', 'fuming'], party: ['happy', 'buzzing']}[rule];
+  const tr = $('tRule'); tr.classList.toggle('hidden', !moodRule);
+  if (moodRule) { const who = ps.filter((p) => p.mood === moodRule[0]).map((p) => first(p.n)); fill(tr, h('b', {}, ruleName(rule) + ' '), (who.length ? who.join(', ') + (who.length > 1 ? ' are ' : ' is ') : 'Nobody is ') + moodRule[1] + ' now.'); }
+  const sheets = [...ps].sort((a, b) => (a.talked - b.talked) || quietLeft(a) - quietLeft(b)).map((p) => talkSheet(p, log, L));
+  const sayLabel = done === ps.length ? 'Next time' : 'Say';
+  // phone: one compact block per player
+  fill($('tNarrow'), sheets.map((s) => h('div', {class: 'item'},
+    h('div', {class: 'row spread'}, h('span', {}, h('span', {class: 'pname'}, s.p.n), h('span', {class: 'small muted'}, ' ' + s.c.name)), chip(s.status.text, s.status.cls)),
+    h('div', {class: 'small'}, h('span', {class: moodCls(s.p)}, moodTxt(s.p)), h('span', {class: 'muted'}, ' · ' + TRUSTS[(s.p.trust ?? 0) + 2])),
+    s.best ? h('div', {class: 'line'}, h('span', {class: 'muted'}, sayLabel + ' '), h('b', {class: 'good'}, TONE[s.best.t]), s.next ? h('span', {class: 'muted'}, ' · then ' + TONE[s.next.t]) : null) : null,
+    s.avoid.length ? h('div', {class: 'line small'}, h('span', {class: 'muted'}, 'Avoid '), h('span', {class: 'bad'}, s.avoid.join(', '))) : null,
+    h('div', {class: 'line small'}, h('span', {class: 'muted'}, 'Card '), cardSpans(s.card)),
+    s.hist.length ? h('div', {class: 'line small muted'}, 'Log ' + histText(s.hist, 4)) : null)));
+  // desktop: one table, as in a tracker
+  fill($('tWide'), thead('Player', 'Character', 'Mood', 'Trust', 'Match ' + N, sayLabel, 'Then', 'Avoid', 'Card says', 'My log'),
+    h('tbody', {}, sheets.map((s) => h('tr', {},
+      tdx(h('span', {class: 'pname'}, s.p.n)), tdx(s.c.name + (s.p.age ? ', ' + s.p.age : '')), tdx(moodTxt(s.p), moodCls(s.p)), tdx(TRUSTS[(s.p.trust ?? 0) + 2]),
+      h('td', {}, chip(s.status.text, s.status.cls)), tdx(s.best ? TONE[s.best.t] : null, 'good say'), tdx(s.next ? TONE[s.next.t] : null),
+      tdx(s.avoid.join(', '), 'bad'), h('td', {}, cardSpans(s.card)), tdx(histText(s.hist, 3), 'muted')))));
   // team talk: each player likes it, dislikes it or does not care, by the same taste he shows in private
   const opts = TONES.map((t) => { const yes = [], no = [];
-    for (const p of ps) { const k = readTalk(p, true); if (!k) continue; const s = k.find((x) => x.t === t).score; if (s >= 2) yes.push(first(p.n)); else if (s <= -3) no.push(first(p.n)); }
+    for (const p of ps) { const k = readTalk(p, true); if (!k) continue; const sc = k.find((x) => x.t === t).score; if (sc >= 2) yes.push(first(p.n)); else if (sc <= -3) no.push(first(p.n)); }
     return {t, yes, no, net: yes.length - no.length}; }).sort((a, b) => b.net - a.net || a.no.length - b.no.length);
   const b = opts[0];
-  $('ttStatus').textContent = me.teamTalked ? 'Done this week.' : 'Not done yet this week.';
-  fill($('ttPick'), h('span', {class: 'muted small'}, me.teamTalked ? 'Next time: ' : 'Try: '), h('b', {}, TONE[b.t]), h('span', {class: 'small'}, ' · likely to like it: ' + (b.yes.join(', ') || 'nobody') + '; likely to dislike it: ' + (b.no.join(', ') || 'nobody') + '. More likes than dislikes and the whole team plays a little better next match.'));
+  $('ttStatus').textContent = me.teamTalked ? 'done' : 'not yet';
+  fill($('ttPick'), h('span', {class: 'muted'}, (me.teamTalked ? 'Next time ' : 'Say ')), h('b', {class: 'good'}, TONE[b.t]), h('span', {class: 'small muted'}, ' · likes: ' + (b.yes.join(', ') || 'nobody') + (b.no.length ? ' · dislikes: ' + b.no.join(', ') : '')));
   const sel = $('ttTone'), key = L + ':' + N;
-  fill(sel, h('option', {value: ''}, '— not logged —'), TONES.map((t) => h('option', {value: t}, TONE[t])));
+  fill(sel, h('option', {value: ''}, '—'), TONES.map((t) => h('option', {value: t}, TONE[t])));
   sel.value = (log.team || {})[key] || '';
   sel.onchange = () => { const lg = logOf(me.id); lg.team = lg.team || {}; if (sel.value) lg.team[key] = sel.value; else delete lg.team[key]; store.set('log:' + me.id, lg); drawTeamLog(lg, L); };
   drawTeamLog(log, L);
 }
 function drawTeamLog(log, L) {
   const ent = Object.entries(log.team || {}).filter(([k]) => +k.split(':')[0] === L).sort((a, b) => +b[0].split(':')[1] - +a[0].split(':')[1]);
-  fill($('ttLog'), ent.length ? h('ul', {class: 'log'}, ent.map(([k, t]) => h('li', {}, h('span', {class: 'wk'}, 'Match ' + k.split(':')[1]), TONE[t]))) : null);
+  $('ttLog').textContent = ent.length ? 'Log ' + ent.slice(0, 5).map(([k, t]) => 'M' + k.split(':')[1] + ' ' + TONE[t]).join(' · ') : '';
 }
+
+const LINEUP_RULES = ['oldhands', 'rookies', 'medium', 'heavy', 'freshlegs', 'bench', 'top_out', 'iron', 'first20', 'tiny_court', 'low_ceiling', 'attack', 'defence', 'speed'];
 function drawSquad(view, rows) {
-  const me = view.me, {st, sb, mins} = lineup(me), ps = me.players || [];
+  const me = view.me, {st, sb, mins} = lineup(me), ps = me.players || [], rule = view.league.rule;
+  const sr = $('sRule'); sr.classList.toggle('hidden', !LINEUP_RULES.includes(rule));
+  if (LINEUP_RULES.includes(rule) && RULES[rule]) fill(sr, h('b', {}, RULES[rule][0] + ' '), RULES[rule][1]);
   const mine = rows.filter((r) => r.id === me.id);
   const role = (p) => st.includes(p.id) ? 'starts' : sb.includes(p.id) ? 'bench' : 'sits out';
-  const order = [...ps].sort((a, b) => ['starts', 'bench', 'sits out'].indexOf(role(a)) - ['starts', 'bench', 'sits out'].indexOf(role(b)) || b.en - a.en);
-  fill($('sqList'), order.map((p) => {
+  const RO = ['starts', 'bench', 'sits out'];
+  const list = [...ps].sort((a, b) => RO.indexOf(role(a)) - RO.indexOf(role(b)) || b.en - a.en).map((p) => {
     const e = +p.en || 0, r = role(p), inj = (p.inj || 0) > 0;
-    const state = inj ? ['injured for ' + p.inj + ' match' + (p.inj > 1 ? 'es' : ''), 'bad'] : e <= 1.5 ? ['worn out', 'bad'] : e <= 2.5 ? ['tired', 'warn'] : ['fresh enough', 'good'];
-    let tip = null;
-    if (r === 'starts' && (inj || e <= 2.5)) tip = inj ? 'Injured but in the line-up: the best substitute takes his place.' : 'Tired and starting: rest him, or plan less playing time.';
-    else if (r !== 'starts' && e >= 3.5 && !inj) tip = 'Fresh: a good pick to start or come off the bench.';
-    const m3 = mine.flatMap((x) => x.b.filter((b) => b[0] === p.n)), made = m3.reduce((s, b) => s + (+b[5] || 0), 0), tried = m3.reduce((s, b) => s + (+b[6] || 0), 0), pts = m3.reduce((s, b) => s + (+b[2] || 0), 0);
-    const full = Math.floor(e), part = e - full >= 0.5;
-    return h('div', {class: 'player'},
-      h('div', {class: 'row spread'}, h('span', {class: 'pname'}, p.n), chip(r + (mins && mins[p.id] != null ? ' · ' + mins[p.id] + ' min' : ''), r === 'starts' ? 'good' : '')),
-      h('div', {class: 'row small'}, h('span', {class: 'dots', title: e.toFixed(1) + ' energy'}, '●'.repeat(full) + (part ? '◐' : '') + '○'.repeat(Math.max(0, 4 - full - (part ? 1 : 0)))), h('span', {}, e.toFixed(1)), chip(state[0], state[1]), h('span', {class: 'muted'}, (MOOD[p.mood] || p.mood) + ' · ' + ((CHAR[p.temp] || {}).name || p.temp))),
-      h('div', {class: 'small muted'}, 'Attack ' + (+p.sh).toFixed(1) + ' · Defence ' + (+p.df).toFixed(1) + ' · Speed ' + (+p.sp).toFixed(1) + (mine.length ? ' · ' + pts + ' pts, long shots ' + made + '/' + tried + ' this league' : '')),
-      tip ? h('p', {class: 'small ' + (r === 'starts' ? 'warn' : ''), style: 'margin-top:4px'}, tip) : null);
-  }));
+    const state = inj ? ['injured ' + p.inj, 'bad'] : e <= 1.5 ? ['worn out', 'bad'] : e <= 2.5 ? ['tired', 'warn'] : null;
+    const warn = r === 'starts' && (inj || e <= 2.5) ? (inj ? 'injured but starting' : 'tired but starting') : null;
+    const bx = mine.flatMap((x) => x.b.filter((b) => b[0] === p.n));
+    const pts = bx.reduce((s, b) => s + (+b[2] || 0), 0), m3 = bx.reduce((s, b) => s + (+b[5] || 0), 0), a3 = bx.reduce((s, b) => s + (+b[6] || 0), 0);
+    return {p, e, r, state, warn, pts, m3, a3, min: mins && mins[p.id] != null ? mins[p.id] : null};
+  });
+  const bar = (e) => h('span', {class: 'bar', style: 'width:' + Math.max(4, (e - 1) / 3 * 44) + 'px;background:' + (e <= 1.5 ? 'var(--bad)' : e <= 2.5 ? 'var(--warn)' : 'var(--good)')});
+  fill($('sNarrow'), list.map((x) => h('div', {class: 'item'},
+    h('div', {class: 'row spread'}, h('span', {}, h('span', {class: 'pname'}, x.p.n), h('span', {class: 'small muted'}, ' ' + ((CHAR[x.p.temp] || {}).name || x.p.temp))), chip(x.r + (x.min != null ? ' · ' + x.min + "'" : ''), x.warn ? 'bad' : x.r === 'starts' ? 'good' : '')),
+    h('div', {class: 'line small'}, bar(x.e), x.e.toFixed(1), x.state ? [' ', chip(x.state[0], x.state[1])] : null, ' · ', h('span', {class: moodCls(x.p)}, moodTxt(x.p))),
+    h('div', {class: 'line small muted'}, 'A ' + (+x.p.sh).toFixed(1) + ' · D ' + (+x.p.df).toFixed(1) + ' · S ' + (+x.p.sp).toFixed(1) + ' · ' + x.pts + ' pts · long ' + x.m3 + '/' + x.a3))));
+  fill($('sWide'), thead('Player', 'Next match', 'Energy', 'Mood', ['Att · Def · Spd', 'n'], ['Pts', 'n'], ['Long', 'n']),
+    h('tbody', {}, list.map((x) => h('tr', {},
+      tdx(h('span', {}, h('span', {class: 'pname'}, x.p.n), h('div', {class: 'small muted'}, (CHAR[x.p.temp] || {}).name || x.p.temp))),
+      h('td', {}, chip(x.r + (x.min != null ? ' · ' + x.min + "'" : ''), x.warn ? 'bad' : x.r === 'starts' ? 'good' : ''), x.warn ? h('div', {class: 'small bad'}, x.warn) : null),
+      h('td', {style: 'white-space:nowrap'}, bar(x.e), x.e.toFixed(1), x.state ? h('div', {}, chip(x.state[0], x.state[1])) : null),
+      tdx(moodTxt(x.p), moodCls(x.p)), tdx((+x.p.sh).toFixed(1) + ' · ' + (+x.p.df).toFixed(1) + ' · ' + (+x.p.sp).toFixed(1), 'n'), tdx(x.pts, 'n'), tdx(x.m3 + '/' + x.a3, 'n')))));
 }
+
 function mode(list) { const c = new Map(); for (const x of list) if (x != null) c.set(x, (c.get(x) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0] || null; }
+function teamRow(view, id, name) { const all = [...(view.table || []), ...((view.divs || []).flatMap((d) => d.table || []))]; return all.find((t) => (id && t.id === id) || t.name === name) || null; }
 function drawNext(view, rows) {
-  const me = view.me, opp = view.opp || {}, lg = view.league;
-  $('nTitle').textContent = opp.name ? 'Next: ' + opp.name : 'Next opponent not drawn yet';
-  $('nWhen').textContent = 'Match ' + lg.match_no + ' of ' + lg.of + ' · ' + when(lg.next_match_at) + (opp.name ? ' · they are ' + (opp.w ?? 0) + '–' + (opp.l ?? 0) : '');
-  fill($('nRule'), h('b', {}, 'Rule: ' + ruleName(lg.rule)), RULES[lg.rule] ? h('span', {class: 'small muted'}, ' ' + RULES[lg.rule][1]) : null);
+  const me = view.me, opp = view.opp || {}, lg = view.league, t = teamRow(view, opp.id, opp.name) || {};
+  $('nTitle').textContent = opp.name ? 'Match ' + lg.match_no + ': ' + opp.name : 'Next opponent not drawn yet';
+  $('nWhen').textContent = when(lg.next_match_at) + (opp.name ? ' · ' + (opp.w ?? 0) + '–' + (opp.l ?? 0) + (t.fm ? ' · form ' + t.fm : '') : '');
+  fill($('nRule'), h('b', {}, ruleName(lg.rule) + ' '), RULES[lg.rule] ? RULES[lg.rule][1] : '');
   const theirs = rows.filter((r) => r.id === opp.id).sort((a, b) => b.m - a.m);
-  if (!theirs.length) { fill($('nUsual'), opp.name ? opp.name + ' has not played yet this league.' : ''); fill($('nCounter')); fill($('nPlayers')); fill($('nMatches')); fill($('nShoot')); return; }
-  // their usual plan
-  const usual = Object.keys(SHEET).map((k) => { const m = mode(theirs.map((r) => r.s ? r.s[k] : null)); return m ? [k, m[0], m[1]] : null; }).filter(Boolean);
-  fill($('nUsual'), h('span', {}, 'Over ' + theirs.length + ' match' + (theirs.length > 1 ? 'es' : '') + ': '), usual.map(([k, v, n], i) => [i ? ' · ' : '', h('span', {}, DIAL[k] + ' ', h('b', {}, SHEET[k][v]), h('span', {class: 'muted'}, ' (' + n + '/' + theirs.length + ')'))]),
-    h('div', {class: 'muted', style: 'margin-top:4px'}, 'Half-time orders used: ' + (theirs.filter((r) => r.h && r.h.o).map((r) => ORDER[r.h.o] || r.h.o).join(', ') || 'none so far') + '.'));
-  // counterpicks from the help's table, with how each answer has done in this league so far
-  const at = new Map(rows.map((r) => [r.id + '|' + r.m, r]));
-  const recs = [];
-  for (const c of COUNTER) {
-    const u = usual.find(([k]) => k === c.dial); if (!u || u[1] !== c.theirs) continue;
-    let g = 0, w = 0;
-    if (c.check) for (const r of rows) { const o = at.get(r.oid + '|' + r.m); if (o && o.s && o.s[c.dial] === c.theirs && r.s && c.check(r.s)) { g++; if (r.us > r.them) w++; } }
-    recs.push(h('div', {class: 'player'}, h('div', {class: 'small muted'}, 'They play ' + DIAL[c.dial].toLowerCase() + ': ' + SHEET[c.dial][c.theirs]), h('div', {class: 'say ' + (c.check ? 'good' : '')}, c.pick), h('div', {class: 'small'}, c.why), c.check ? h('div', {class: 'small muted'}, g ? 'This league: teams that did this won ' + w + ' of ' + g + '.' : 'Not tried against them by anyone this league yet.') : null));
-  }
-  fill($('nCounter'), recs.length ? recs : h('p', {class: 'small'}, 'Their usual plan has no clear answer in the counter table. Play your own game.'));
-  // can my team shoot from outside? (range is hidden: the box scores tell)
-  const mineRows = rows.filter((r) => r.id === me.id), by = new Map();
-  for (const r of mineRows) for (const b of r.b) { const x = by.get(b[0]) || [0, 0]; x[0] += +b[5] || 0; x[1] += +b[6] || 0; by.set(b[0], x); }
-  const shooters = [...by].filter(([, [m, a]]) => a >= 4).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]);
-  fill($('nShoot'), shooters.length ? [h('b', {}, 'Your long shots this league: '), shooters.map(([n, [m, a]]) => first(n) + ' ' + m + '/' + a).join(', '), h('span', {class: 'muted'}, '. Range is hidden in the game; the box scores show who has a touch from outside.')] : null);
+  const empty = (id, n, text) => fill($(id), h('tbody', {}, h('tr', {}, h('td', {colspan: n}, text))));
+  if (!theirs.length) { empty('nCounter', 3, opp.name ? 'They have not played yet this league.' : '—'); empty('nPlayers', 5, '—'); empty('nMatches', 5, '—'); fill($('nHalf')); fill($('nShoot')); fill($('nTop')); drawComing(view, rows); return; }
+  // counterpicks: what they played last game, what answers it in the help's counter table, and why
+  const last = theirs[0], s = last.s || {};
+  const rowsC = ['shots', 'def', 'off'].map((dial) => {
+    const v = s[dial], u = theirs.filter((r) => r.s && r.s[dial] === v).length;
+    const c = COUNTER.find((x) => x.dial === dial && x.theirs === v);
+    return h('tr', {},
+      h('td', {}, h('div', {}, DIAL[dial] + ': ', h('b', {}, SHEET[dial][v] ?? '—')), h('div', {class: 'small muted'}, u + ' of ' + theirs.length + ' games')),
+      tdx(c ? c.pick : '—', c && c.check ? 'good say' : 'muted'),
+      tdx(c ? c.why : '', 'small'));
+  });
+  fill($('nCounter'), thead('Last game', 'Counter', 'Why'), h('tbody', {}, rowsC));
+  const orders = theirs.filter((r) => r.h && r.h.o).map((r) => 'M' + r.m + ' ' + (ORDER[r.h.o] || r.h.o) + ' (' + r.h.c + ')');
+  $('nHalf').textContent = 'Half-time orders: ' + (orders.length ? orders.join(', ') : 'none so far') + '.';
+  // your long shots, shown only when long shots are part of the answer
+  const needLong = lg.rule === 'three5' || (last.s && last.s.def === 1);
+  const by = new Map();
+  if (needLong) for (const r of rows.filter((x) => x.id === me.id)) for (const b of r.b) { const x = by.get(b[0]) || [0, 0]; x[0] += +b[5] || 0; x[1] += +b[6] || 0; by.set(b[0], x); }
+  const sh = [...by].filter(([, [, a]]) => a >= 4).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]);
+  fill($('nShoot'), sh.length ? [h('span', {class: 'muted'}, 'Your long shots: '), sh.map(([n, [m, a]]) => first(n) + ' ' + m + '/' + a).join(', ')] : null);
   // their players, from the box scores
   const tot = new Map();
-  for (const r of theirs) r.b.forEach((b, i) => { const x = tot.get(b[0]) || {pts: 0, g: 0, st: 0, m3: 0, a3: 0, cm: 0, cl: 0}; x.pts += +b[2] || 0; x.g++; if (i < 3) x.st++; x.m3 += +b[5] || 0; x.a3 += +b[6] || 0; if ((+b[7] || 0) >= 2) { x.cl++; x.cm += +b[7]; } tot.set(b[0], x); });
+  for (const r of theirs) r.b.forEach((b, i) => { const x = tot.get(b[0]) || {pts: 0, g: 0, st: 0, m3: 0, a3: 0, cm: 0}; x.pts += +b[2] || 0; x.g++; if (i < 3) x.st++; x.m3 += +b[5] || 0; x.a3 += +b[6] || 0; if ((+b[7] || 0) >= 2) x.cm += +b[7]; tot.set(b[0], x); });
   const list = [...tot].sort((a, b) => b[1].pts - a[1].pts);
-  const top = list[0];
-  fill($('nPlayers'),
-    top ? h('p', {}, h('b', {}, first(top[0]) + ' ' + top[0].split(' ').slice(1).join(' ')), ' is their top scorer: ' + top[1].pts + ' points in ' + top[1].g + ' matches.' + (lg.rule === 'top_out' ? ' Under this rule their top scorer sits out.' : ' Whether to shadow or deny him is your call.')) : null,
-    h('div', {class: 'scroll'}, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Player'), h('th', {}, 'Started'), h('th', {}, 'Pts'), h('th', {}, 'Long shots'), h('th', {}, 'Clutch'))),
-      h('tbody', {}, list.map(([n, x]) => h('tr', {}, h('td', {}, n), h('td', {}, x.st + '/' + theirs.length), h('td', {}, x.pts), h('td', {}, x.m3 + '/' + x.a3), h('td', {}, x.cl ? x.cm + ' made late in ' + x.cl + ' match' + (x.cl > 1 ? 'es' : '') : '—')))))),
-    h('p', {class: 'muted', style: 'margin-top:6px'}, 'Clutch: 2 or more shots made in crunch time in a match. The first three in each box score started.'));
-  fill($('nMatches'), theirs.map((r) => h('div', {class: 'player'},
-    h('div', {class: 'row spread'}, h('span', {}, 'Match ' + r.m + ' vs ' + r.o), chip((r.us > r.them ? 'W ' : 'L ') + r.us + '–' + r.them, r.us > r.them ? 'good' : 'bad')),
-    h('div', {class: 'small'}, planWords(r.s) + ' · rule: ' + ruleName(r.rule)),
-    r.h ? h('div', {class: 'small muted'}, 'Half-time ' + r.h.us + '–' + r.h.th + ' (' + r.h.c + ')' + (r.h.o ? ': ' + (ORDER[r.h.o] || r.h.o) + (r.h.w ? ' (' + r.h.w + ')' : '') : ': no order') + (r.h.k ? ', talk: ' + (TONE[r.h.k] || r.h.k) : '')) : null,
-    r.tr ? h('div', {class: 'small muted'}, 'Trash talk: “' + r.tr + '”') : null)));
+  fill($('nTop'), list[0] ? [h('b', {}, list[0][0]), ' scores most: ' + list[0][1].pts + ' points in ' + list[0][1].g + ' games.' + (lg.rule === 'top_out' ? ' Under this rule he sits out.' : '')] : null);
+  fill($('nPlayers'), thead('Player', ['Started', 'n'], ['Pts', 'n'], ['Long shots', 'n'], ['Clutch', 'n']),
+    h('tbody', {}, list.map(([n, x]) => h('tr', {}, tdx(n), tdx(x.st + '/' + theirs.length, 'n'), tdx(x.pts, 'n'), tdx(x.m3 + '/' + x.a3, 'n'), tdx(x.cm ? x.cm + ' late' : '—', 'n')))));
+  fill($('nMatches'), thead('Match', 'Against', 'Score', 'Plan', 'Half-time'),
+    h('tbody', {}, theirs.map((r) => h('tr', {}, tdx('M' + r.m), tdx(r.o), tdx((r.us > r.them ? 'W ' : 'L ') + r.us + '–' + r.them, r.us > r.them ? 'good' : 'bad'), tdx(planWords(r.s), 'small'),
+      tdx(r.h ? r.h.us + '–' + r.h.th + (r.h.o ? ' · ' + (ORDER[r.h.o] || r.h.o) : '') : null, 'small')))));
+  drawComing(view, rows);
 }
-function teamRow(view, name) { const all = [...(view.table || []), ...((view.divs || []).flatMap((d) => d.table || []))]; return all.find((t) => t.name === name) || null; }
-function drawWeek(view) {
-  const me = view.me, days = ((view.week || {}).days || []);
-  const used = me.trashUsed, set = me.trash;
-  $('wTrash').textContent = me.trashWeek === false ? '' : used ? 'Trash talk: used this week.' : set ? 'Trash talk: set for your next match.' : 'Trash talk: not used yet this week. The help says to save it for the match where it counts most.';
-  const mineDays = days.filter((d) => d.opp);
-  const recs = mineDays.map((d) => { const t = teamRow(view, d.opp) || {}; const g = (t.w || 0) + (t.l || 0); return {d, t, pct: g ? (t.w || 0) / g : 0, diff: (t.pf || 0) - (t.pa || 0)}; });
-  const big = [...recs].sort((a, b) => b.pct - a.pct || b.diff - a.diff)[0];
-  fill($('wList'), recs.length ? recs.map((x) => h('div', {class: 'player'},
-    h('div', {class: 'row spread'}, h('span', {class: 'pname'}, 'Match ' + x.d.m + ' vs ' + x.d.opp), x === big && recs.length > 1 ? chip('toughest this week', 'warn') : null),
-    h('div', {class: 'small'}, when(x.d.at)),
-    h('div', {class: 'small muted'}, x.t.name ? (x.t.w ?? 0) + '–' + (x.t.l ?? 0) + (x.t.fm ? ' · form ' + x.t.fm : '') + ' · points ' + (x.diff > 0 ? '+' : '') + x.diff + (x.t.ls ? ' · last plan: ' + planWords(x.t.ls) : '') : ''))) : h('p', {class: 'small'}, 'No more matches for you this week.'));
+// the next opponents after this match: the week's draw (Sunday, Wednesday, Friday), known once it is made
+function drawComing(view, rows) {
+  const me = view.me, days = ((view.week || {}).days || []).filter((d) => d.m !== view.league.match_no && d.opp);
+  $('wTrash').textContent = me.trashWeek === false ? '' : 'Trash talk this week: ' + (me.trashUsed ? 'used.' : me.trash ? 'set for your next match.' : 'not used yet.');
+  if (!days.length) { fill($('wList'), h('tbody', {}, h('tr', {}, h('td', {class: 'small muted'}, 'The next opponents are drawn after match ' + view.league.match_no + '. This updates by itself.')))); return; }
+  fill($('wList'), thead('Match', 'When', 'Against', 'Record', 'Usually plays'),
+    h('tbody', {}, days.map((d) => { const t = teamRow(view, d.oid, d.opp) || {}, th = rows.filter((r) => r.id === d.oid);
+      const usual = th.length ? Object.keys(SHEET).map((k) => { const m = mode(th.map((r) => r.s ? r.s[k] : null)); return m ? m[0] : null; }) : null;
+      const s = usual ? Object.fromEntries(Object.keys(SHEET).map((k, i) => [k, usual[i]])) : t.ls;
+      return h('tr', {}, tdx('M' + d.m), tdx(when(d.at), 'small'), tdx(h('span', {class: 'pname'}, d.opp)), tdx(t.name ? (t.w ?? 0) + '–' + (t.l ?? 0) + (t.fm ? ' · ' + t.fm.slice(-3) : '') : null, 'small'), tdx(s ? planWords(s) : null, 'small')); })));
 }
 function drawAll() {
   const {view, rows, ping} = STATE, log = updateLog(view);
   $('sub').textContent = view.me.name + ' · ' + view.league.name;
-  drawTalks(view, log); drawSquad(view, rows); drawNext(view, rows); drawWeek(view);
-  fill($('updated'), h('span', {class: 'live', title: 'Updates by itself'}), 'Read from the game ' + when(Date.now()) + ' · updates by itself after each match while open · game build ' + (ping.build || '?'));
+  drawTalks(view, log); drawSquad(view, rows); drawNext(view, rows);
+  fill($('updated'), h('span', {class: 'live', title: 'Updates by itself after each match'}), 'Read from the game ' + when(Date.now()) + ' · build ' + (ping.build || '?'));
   scheduleRefresh(view);
 }
 
