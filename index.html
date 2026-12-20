@@ -284,6 +284,16 @@ async function loadAll(quiet) {
 // ───────── the talk log ─────────
 // The game remembers each player's latest result per tone and the last tone used, not a list. So the notebook writes the
 // list itself whenever it is opened: this week's talk while it is fresh, or last week's if it was opened only after the match.
+// the log keeps the last 3 talks per player and the last 3 team talks
+const KEEP = 3;
+function trimLog(log) {
+  const by = new Map();
+  for (const e of log.talks || []) { const k = String(e.pid); if (!by.has(k)) by.set(k, []); by.get(k).push(e); }
+  log.talks = [...by.values()].flatMap((list) => list.sort((a, b) => b.lg - a.lg || b.m - a.m).slice(0, KEEP));
+  const tk = Object.keys(log.team || {}).sort((a, b) => { const [la, ma] = a.split(':').map(Number), [lb, mb] = b.split(':').map(Number); return lb - la || mb - ma; });
+  log.team = Object.fromEntries(tk.slice(0, KEEP).map((k) => [k, log.team[k]]));
+  return log;
+}
 function logOf(teamId) { return store.get('log:' + teamId, {talks: [], team: {}}); }
 function updateLog(view) {
   const me = view.me, L = view.league.no, N = view.league.match_no, log = logOf(me.id), now = Date.now();
@@ -300,7 +310,7 @@ function updateLog(view) {
       log.talks.push({lg: L, m: N - 1, pid: p.id, name: p.n, tone: p.lastTone, res, text: '', late: true, at: now});
     }
   }
-  store.set('log:' + me.id, log);
+  store.set('log:' + me.id, trimLog(log));
   return log;
 }
 
@@ -370,13 +380,13 @@ function drawTalks(view, log) {
     s.best ? h('div', {class: 'line'}, h('span', {class: 'muted'}, sayLabel + ' '), h('b', {class: 'good'}, TONE[s.best.t]), s.next ? h('span', {class: 'muted'}, ' · then ' + TONE[s.next.t]) : null) : null,
     s.avoid.length ? h('div', {class: 'line small'}, h('span', {class: 'muted'}, 'Avoid '), h('span', {class: 'bad'}, s.avoid.join(', '))) : null,
     h('div', {class: 'line small'}, h('span', {class: 'muted'}, 'Card '), cardSpans(s.card)),
-    s.hist.length ? h('div', {class: 'line small muted'}, 'Past talks: ' + histText(s.hist, 4)) : null)));
+    s.hist.length ? h('div', {class: 'line small muted'}, 'Past talks: ' + histText(s.hist, KEEP)) : null)));
   // desktop: one table, as in a tracker
   fill($('tWide'), thead('Player', 'Character', 'Mood', 'Trust', 'Match ' + N, sayLabel, 'Then', 'Avoid', 'Card says', 'Past talks'),
     h('tbody', {}, sheets.map((s) => h('tr', {},
       tdx(h('span', {class: 'pname'}, s.p.n)), tdx(s.c.name + (s.p.age ? ', ' + s.p.age : '')), tdx(moodTxt(s.p), moodCls(s.p)), tdx(TRUSTS[(s.p.trust ?? 0) + 2]),
       h('td', {}, chip(s.status.text, s.status.cls)), tdx(s.best ? TONE[s.best.t] : null, 'good say'), tdx(s.next ? TONE[s.next.t] : null),
-      tdx(s.avoid.join(', '), 'bad'), h('td', {}, cardSpans(s.card)), tdx(histText(s.hist, 3), 'muted')))));
+      tdx(s.avoid.join(', '), 'bad'), h('td', {}, cardSpans(s.card)), tdx(histText(s.hist, KEEP), 'muted')))));
   // team talk: each player likes it, dislikes it or does not care, by the same taste he shows in private
   const opts = TONES.map((t) => { const yes = [], no = [];
     for (const p of ps) { const k = readTalk(p, true); if (!k) continue; const sc = k.find((x) => x.t === t).score; if (sc >= 2) yes.push(first(p.n)); else if (sc <= -3) no.push(first(p.n)); }
@@ -387,13 +397,13 @@ function drawTalks(view, log) {
   const sel = $('ttTone'), key = L + ':' + N;
   fill(sel, h('option', {value: ''}, '—'), TONES.map((t) => h('option', {value: t}, TONE[t])));
   sel.value = (log.team || {})[key] || '';
-  sel.onchange = () => { const lg = logOf(me.id); lg.team = lg.team || {}; if (sel.value) lg.team[key] = sel.value; else delete lg.team[key]; store.set('log:' + me.id, lg); drawTeamLog(lg, L); };
+  sel.onchange = () => { const lg = logOf(me.id); lg.team = lg.team || {}; if (sel.value) lg.team[key] = sel.value; else delete lg.team[key]; store.set('log:' + me.id, trimLog(lg)); drawTeamLog(lg, L); };
   drawTeamLog(log, L);
   fill($('tTrash'), me.trashWeek === false ? null : [h('span', {class: 'pname'}, 'Trash talk '), h('span', {class: me.trashUsed ? 'muted' : ''}, me.trashUsed ? 'used' : me.trash ? 'set for match ' + N : 'not used yet')]);
 }
 function drawTeamLog(log, L) {
   const ent = Object.entries(log.team || {}).filter(([k]) => +k.split(':')[0] === L).sort((a, b) => +b[0].split(':')[1] - +a[0].split(':')[1]);
-  $('ttLog').textContent = ent.length ? 'Past team talks: ' + ent.slice(0, 5).map(([k, t]) => 'Match ' + k.split(':')[1] + ': ' + TONE[t]).join(' · ') : '';
+  $('ttLog').textContent = ent.length ? 'Past team talks: ' + ent.slice(0, KEEP).map(([k, t]) => 'Match ' + k.split(':')[1] + ': ' + TONE[t]).join(' · ') : '';
 }
 
 const LINEUP_RULES = ['oldhands', 'rookies', 'medium', 'heavy', 'freshlegs', 'bench', 'top_out', 'iron', 'first20', 'tiny_court', 'low_ceiling', 'attack', 'defence', 'speed'];
@@ -540,7 +550,7 @@ $('importIn').addEventListener('change', async () => {
     const cur = logOf(d.teamId), seen = new Set(cur.talks.map((e) => e.lg + ':' + e.m + ':' + e.pid));
     for (const e of d.log.talks) if (e && typeof e.tone === 'string' && TONES.includes(e.tone) && !seen.has(e.lg + ':' + e.m + ':' + e.pid)) cur.talks.push({lg: +e.lg, m: +e.m, pid: e.pid, name: String(e.name || ''), tone: e.tone, res: ['good', 'bad', 'meh', 'flat'].includes(e.res) ? e.res : null, text: String(e.text || '').slice(0, 200), late: !!e.late, at: +e.at || 0});
     cur.team = Object.assign({}, Object.fromEntries(Object.entries(d.log.team || {}).filter(([, t]) => TONES.includes(t))), cur.team || {});
-    store.set('log:' + d.teamId, cur); drawAll(); status('Log loaded.');
+    store.set('log:' + d.teamId, trimLog(cur)); drawAll(); status('Log loaded.');
   } catch (e) { status(e.message, true); }
   $('importIn').value = '';
 });
