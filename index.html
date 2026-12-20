@@ -516,11 +516,11 @@ function drawNext(view, rows) {
   fill($('nShoot'), sh.length ? [h('span', {class: 'muted'}, 'Your long shots: '), sh.map(([n, [m, a]]) => first(n) + ' ' + m + '/' + a).join(', ')] : null);
   // their players, from the box scores
   const tot = new Map();
-  for (const r of theirs) r.b.forEach((b, i) => { const x = tot.get(b[0]) || {pts: 0, g: 0, st: 0, m3: 0, a3: 0, cm: 0}; x.pts += +b[2] || 0; x.g++; if (i < 3) x.st++; x.m3 += +b[5] || 0; x.a3 += +b[6] || 0; if ((+b[7] || 0) >= 2) x.cm += +b[7]; tot.set(b[0], x); });
+  for (const r of theirs) r.b.forEach((b, i) => { const x = tot.get(b[0]) || {pts: 0, g: 0, st: 0, m3: 0, a3: 0, cm: 0}; x.pts += +b[2] || 0; x.g++; if (i < 3) x.st++; x.m3 += +b[5] || 0; x.a3 += +b[6] || 0; x.cm += +b[7] || 0; x.ca = (x.ca || 0) + (+b[8] || 0); tot.set(b[0], x); });
   const list = [...tot].sort((a, b) => b[1].pts - a[1].pts);
   fill($('nTop'), list[0] ? [h('b', {}, list[0][0]), ' scores most: ' + list[0][1].pts + ' points in ' + list[0][1].g + ' games.' + (lg.rule === 'top_out' ? ' Under this rule he sits out.' : '')] : null);
-  fill($('nPlayers'), thead('Player', ['Started', 'n'], ['Pts', 'n'], ['Long shots', 'n']),
-    h('tbody', {}, list.map(([n, x]) => h('tr', {}, tdx(n), tdx(x.st + '/' + theirs.length, 'n'), tdx(x.pts, 'n'), tdx(x.m3 + '/' + x.a3, 'n')))));
+  fill($('nPlayers'), thead('Player', ['Started', 'n'], ['Pts', 'n'], ['Long shots', 'n'], ['Clutch', 'n']),
+    h('tbody', {}, list.map(([n, x]) => h('tr', {}, tdx(n), tdx(x.st + '/' + theirs.length, 'n'), tdx(x.pts, 'n'), tdx(x.m3 + '/' + x.a3, 'n'), tdx(x.ca ? x.cm + '/' + x.ca : '—', 'n')))));
   fill($('nMatches'), thead('Match', 'Against', 'Score', 'Plan', 'Half-time'),
     h('tbody', {}, theirs.map((r) => h('tr', {}, tdx('M' + r.m), tdx(r.o), tdx((r.us > r.them ? 'W ' : 'L ') + r.us + '–' + r.them, r.us > r.them ? 'good' : 'bad'), tdx(planWords(r.s), 'small'),
       tdx(r.h ? r.h.us + '–' + r.h.th + (r.h.o ? ' · ' + (ORDER[r.h.o] || r.h.o) : '') : null, 'small')))));
