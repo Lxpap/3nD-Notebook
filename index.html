@@ -112,6 +112,7 @@ tr:last-child td { border-bottom: none; }
               <label class="small muted row">I said <select id="ttTone" class="inline"></select></label></div>
             <div id="ttPick" class="line"></div>
             <div id="ttLog" class="line small muted"></div>
+            <div id="tTrash" class="line small" style="margin-top:6px"></div>
           </div>
         </div>
       </section>
@@ -146,7 +147,6 @@ tr:last-child td { border-bottom: none; }
         </div>
         <div class="card">
           <h2>Coming up</h2>
-          <p id="wTrash" class="small muted"></p>
           <div class="scroll"><table id="wList"></table></div>
         </div>
       </section>
@@ -338,7 +338,7 @@ function talkSheet(p, log, L) {
   const hist = log.talks.filter((e) => e.pid === p.id && e.lg === L).sort((a, b) => b.m - a.m);
   return {p, c, best: k[0], next: k[1] && k[1].score > 0 ? k[1] : null, avoid: k.filter((x) => x.score <= -3).map((x) => TONE[x.t]), status, card, hist};
 }
-const histText = (hist, n) => hist.slice(0, n).map((e) => 'M' + e.m + ' ' + TONE[e.tone] + ' ' + (MARK[e.res] || '')).join(' · ');
+const histText = (hist, n) => hist.slice(0, n).map((e) => 'Match ' + e.m + ': ' + TONE[e.tone] + (MARK[e.res] ? ' ' + MARK[e.res] : '')).join(' · ');
 const cardSpans = (card) => card.length ? card.map((x, i) => [i ? ', ' : '', h('span', {class: x.cls}, x.text)]) : 'nothing tried';
 
 function drawTalks(view, log) {
@@ -359,9 +359,9 @@ function drawTalks(view, log) {
     s.best ? h('div', {class: 'line'}, h('span', {class: 'muted'}, sayLabel + ' '), h('b', {class: 'good'}, TONE[s.best.t]), s.next ? h('span', {class: 'muted'}, ' · then ' + TONE[s.next.t]) : null) : null,
     s.avoid.length ? h('div', {class: 'line small'}, h('span', {class: 'muted'}, 'Avoid '), h('span', {class: 'bad'}, s.avoid.join(', '))) : null,
     h('div', {class: 'line small'}, h('span', {class: 'muted'}, 'Card '), cardSpans(s.card)),
-    s.hist.length ? h('div', {class: 'line small muted'}, 'Log ' + histText(s.hist, 4)) : null)));
+    s.hist.length ? h('div', {class: 'line small muted'}, 'Past talks: ' + histText(s.hist, 4)) : null)));
   // desktop: one table, as in a tracker
-  fill($('tWide'), thead('Player', 'Character', 'Mood', 'Trust', 'Match ' + N, sayLabel, 'Then', 'Avoid', 'Card says', 'My log'),
+  fill($('tWide'), thead('Player', 'Character', 'Mood', 'Trust', 'Match ' + N, sayLabel, 'Then', 'Avoid', 'Card says', 'Past talks'),
     h('tbody', {}, sheets.map((s) => h('tr', {},
       tdx(h('span', {class: 'pname'}, s.p.n)), tdx(s.c.name + (s.p.age ? ', ' + s.p.age : '')), tdx(moodTxt(s.p), moodCls(s.p)), tdx(TRUSTS[(s.p.trust ?? 0) + 2]),
       h('td', {}, chip(s.status.text, s.status.cls)), tdx(s.best ? TONE[s.best.t] : null, 'good say'), tdx(s.next ? TONE[s.next.t] : null),
@@ -378,10 +378,11 @@ function drawTalks(view, log) {
   sel.value = (log.team || {})[key] || '';
   sel.onchange = () => { const lg = logOf(me.id); lg.team = lg.team || {}; if (sel.value) lg.team[key] = sel.value; else delete lg.team[key]; store.set('log:' + me.id, lg); drawTeamLog(lg, L); };
   drawTeamLog(log, L);
+  fill($('tTrash'), me.trashWeek === false ? null : [h('span', {class: 'pname'}, 'Trash talk '), h('span', {class: me.trashUsed ? 'muted' : ''}, me.trashUsed ? 'used this week' : me.trash ? 'set for your next match' : 'not used yet this week')]);
 }
 function drawTeamLog(log, L) {
   const ent = Object.entries(log.team || {}).filter(([k]) => +k.split(':')[0] === L).sort((a, b) => +b[0].split(':')[1] - +a[0].split(':')[1]);
-  $('ttLog').textContent = ent.length ? 'Log ' + ent.slice(0, 5).map(([k, t]) => 'M' + k.split(':')[1] + ' ' + TONE[t]).join(' · ') : '';
+  $('ttLog').textContent = ent.length ? 'Past team talks: ' + ent.slice(0, 5).map(([k, t]) => 'Match ' + k.split(':')[1] + ': ' + TONE[t]).join(' · ') : '';
 }
 
 const LINEUP_RULES = ['oldhands', 'rookies', 'medium', 'heavy', 'freshlegs', 'bench', 'top_out', 'iron', 'first20', 'tiny_court', 'low_ceiling', 'attack', 'defence', 'speed'];
@@ -457,7 +458,6 @@ function drawNext(view, rows) {
 // the next opponents after this match: the week's draw (Sunday, Wednesday, Friday), known once it is made
 function drawComing(view, rows) {
   const me = view.me, days = ((view.week || {}).days || []).filter((d) => d.m !== view.league.match_no && d.opp);
-  $('wTrash').textContent = me.trashWeek === false ? '' : 'Trash talk this week: ' + (me.trashUsed ? 'used.' : me.trash ? 'set for your next match.' : 'not used yet.');
   if (!days.length) { fill($('wList'), h('tbody', {}, h('tr', {}, h('td', {class: 'small muted'}, 'The next opponents are drawn after match ' + view.league.match_no + '. This updates by itself.')))); return; }
   fill($('wList'), thead('Match', 'When', 'Against', 'Record', 'Usually plays'),
     h('tbody', {}, days.map((d) => { const t = teamRow(view, d.oid, d.opp) || {}, th = rows.filter((r) => r.id === d.oid);
