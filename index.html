@@ -109,9 +109,9 @@ table .dots { gap: 1px; }
 <body>
 <div class="wrap">
 
-  <header>
-    <h1>3nD coach's notebook</h1>
-    <div class="muted small" id="sub">—</div>
+  <header class="row spread" style="align-items:flex-start;flex-wrap:nowrap">
+    <div><h1>3nD coach's notebook</h1><div class="muted small" id="sub">—</div></div>
+    <button id="btnInstall" type="button" class="primary hidden" style="padding:6px 12px;font-size:14px;flex:none;margin-top:4px">Install app</button>
   </header>
 
   <section id="keyScreen" class="card hidden" style="margin-top:12px">
@@ -609,21 +609,30 @@ function ruleFit(k, view, rows) {
 function drawVote(view, rows) {
   const opts = view.league.vote_opts || [], card = $('voteCard');
   card.classList.toggle('hidden', !opts.length); if (!opts.length) return;
-  $('vIntro').textContent = 'Picks the rule for match ' + (view.league.match_no + 1) + '. Vote in the game.';
+  $('vIntro').textContent = 'Match ' + view.league.match_no + "'s rule is already set. This vote picks the rule for match " + (view.league.match_no + 1) + '. Vote in the game.';
   fill($('vList'), opts.map((k, i) => { const fit = ruleFit(k, view, rows), mine = view.me.vote === i;
     return h('div', {class: 'vote'}, h('div', {class: 'row spread'}, h('b', {}, ruleShort(k)), mine ? chip('your vote', 'good') : null),
       RULES[k] ? h('div', {class: 'small muted'}, RULES[k][1]) : null, fit ? h('div', {class: 'small'}, fit) : null); }));
 }
 // ───────── home screen ─────────
+// Chrome, Edge and Android offer an install prompt the page can show from its own button; Safari on iPhone has none, so
+// there the button points to the steps. The steps stay on the page until the app is installed.
+let DEFER = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); DEFER = e; drawInstallHint(); });
+window.addEventListener('appinstalled', () => { DEFER = null; drawInstallHint(); });
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 function drawInstallHint() {
-  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  const phone = window.matchMedia && matchMedia('(max-width: 999px)').matches;
-  const el = $('installHint'); el.classList.toggle('hidden', standalone || !phone || store.get('hintDone', false));
-  if (el.classList.contains('hidden')) return;
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  fill(el, h('b', {}, 'Keep it on your home screen. '), ios ? 'In Safari, tap Share, then Add to Home Screen.' : 'In your browser menu, tap Add to Home screen (or Install app).',
-    ' You paste your key once more there.', ' ', h('button', {type: 'button', class: 'small', style: 'padding:2px 8px;margin-left:4px', id: 'hintOk'}, 'Got it'));
-  $('hintOk').onclick = () => { store.set('hintDone', true); el.classList.add('hidden'); };
+  const el = $('installHint'), btn = $('btnInstall'), on = !isStandalone();
+  el.classList.toggle('hidden', !on); btn.classList.toggle('hidden', !on);
+  if (!on) return;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  fill(el, h('b', {}, 'Install it as an app. '),
+    ios ? 'In Safari, tap Share, then Add to Home Screen.' : DEFER ? 'Press Install app at the top of the page.' : 'In your browser menu, choose Install app or Add to Home screen.',
+    ios ? h('div', {style: 'margin-top:4px'}, 'On iPhone the app keeps its own storage: paste your key once more there, and use Save my log as a file / Load a log file to bring your past talks over.') : null);
+  btn.onclick = async () => {
+    if (DEFER) { DEFER.prompt(); try { await DEFER.userChoice; } catch (e) {} DEFER = null; drawInstallHint(); return; }
+    el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.style.borderColor = 'var(--accent)'; setTimeout(() => { el.style.borderColor = ''; }, 2000);
+  };
 }
 
 function drawAll() {
@@ -691,6 +700,7 @@ for (const b of document.querySelectorAll('nav.tabs button')) b.addEventListener
   store.set('tab', b.dataset.tab); window.scrollTo(0, 0);
 });
 { const t = store.get('tab', 'talks'); const b = document.querySelector('nav.tabs button[data-tab="' + t + '"]'); if (b && t !== 'talks') b.click(); }
+drawInstallHint();
 start();
 </script>
 </body>
