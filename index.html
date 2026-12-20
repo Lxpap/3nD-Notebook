@@ -345,7 +345,7 @@ function drawTalks(view, log) {
   const me = view.me, N = view.league.match_no, L = view.league.no, ps = me.players || [], rule = view.league.rule;
   $('tMatch').textContent = N;
   const done = ps.filter((p) => p.talked).length;
-  $('tDone').textContent = done + ' of ' + ps.length + ' talked';
+  fill($('tDone'), (me.ban || 0) > 0 ? chip('Banned this match: no talks', 'bad') : done + ' of ' + ps.length + ' talked');
   // mood rules make a mood worth points this match
   const moodRule = {hotheads: ['angry', 'fuming'], party: ['happy', 'buzzing']}[rule];
   const tr = $('tRule'); tr.classList.toggle('hidden', !moodRule);
@@ -378,7 +378,7 @@ function drawTalks(view, log) {
   sel.value = (log.team || {})[key] || '';
   sel.onchange = () => { const lg = logOf(me.id); lg.team = lg.team || {}; if (sel.value) lg.team[key] = sel.value; else delete lg.team[key]; store.set('log:' + me.id, lg); drawTeamLog(lg, L); };
   drawTeamLog(log, L);
-  fill($('tTrash'), me.trashWeek === false ? null : [h('span', {class: 'pname'}, 'Trash talk '), h('span', {class: me.trashUsed ? 'muted' : ''}, me.trashUsed ? 'used this week' : me.trash ? 'set for your next match' : 'not used yet this week')]);
+  fill($('tTrash'), me.trashWeek === false ? null : [h('span', {class: 'pname'}, 'Trash talk '), h('span', {class: me.trashUsed ? 'muted' : ''}, me.trashUsed ? 'used' : me.trash ? 'set for match ' + N : 'not used yet')]);
 }
 function drawTeamLog(log, L) {
   const ent = Object.entries(log.team || {}).filter(([k]) => +k.split(':')[0] === L).sort((a, b) => +b[0].split(':')[1] - +a[0].split(':')[1]);
@@ -448,8 +448,8 @@ function drawNext(view, rows) {
   for (const r of theirs) r.b.forEach((b, i) => { const x = tot.get(b[0]) || {pts: 0, g: 0, st: 0, m3: 0, a3: 0, cm: 0}; x.pts += +b[2] || 0; x.g++; if (i < 3) x.st++; x.m3 += +b[5] || 0; x.a3 += +b[6] || 0; if ((+b[7] || 0) >= 2) x.cm += +b[7]; tot.set(b[0], x); });
   const list = [...tot].sort((a, b) => b[1].pts - a[1].pts);
   fill($('nTop'), list[0] ? [h('b', {}, list[0][0]), ' scores most: ' + list[0][1].pts + ' points in ' + list[0][1].g + ' games.' + (lg.rule === 'top_out' ? ' Under this rule he sits out.' : '')] : null);
-  fill($('nPlayers'), thead('Player', ['Started', 'n'], ['Pts', 'n'], ['Long shots', 'n'], ['Clutch', 'n']),
-    h('tbody', {}, list.map(([n, x]) => h('tr', {}, tdx(n), tdx(x.st + '/' + theirs.length, 'n'), tdx(x.pts, 'n'), tdx(x.m3 + '/' + x.a3, 'n'), tdx(x.cm ? x.cm + ' late' : '—', 'n')))));
+  fill($('nPlayers'), thead('Player', ['Started', 'n'], ['Pts', 'n'], ['Long shots', 'n']),
+    h('tbody', {}, list.map(([n, x]) => h('tr', {}, tdx(n), tdx(x.st + '/' + theirs.length, 'n'), tdx(x.pts, 'n'), tdx(x.m3 + '/' + x.a3, 'n')))));
   fill($('nMatches'), thead('Match', 'Against', 'Score', 'Plan', 'Half-time'),
     h('tbody', {}, theirs.map((r) => h('tr', {}, tdx('M' + r.m), tdx(r.o), tdx((r.us > r.them ? 'W ' : 'L ') + r.us + '–' + r.them, r.us > r.them ? 'good' : 'bad'), tdx(planWords(r.s), 'small'),
       tdx(r.h ? r.h.us + '–' + r.h.th + (r.h.o ? ' · ' + (ORDER[r.h.o] || r.h.o) : '') : null, 'small')))));
